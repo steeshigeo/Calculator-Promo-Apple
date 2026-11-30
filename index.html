@@ -419,6 +419,8 @@ details.dt .dc li{margin:3px 0}
 /* sidebar: jarak judul (Kalkulator Promo Apple / Trainer MAPTECH) ke label MENU dipersempit agar bagian bawah Credits tidak terpotong */
 .sidebar .sb-head{padding-bottom:2px}
 .sidebar .sb-scroll>.sb-label:first-child{padding-top:4px}
+.pitem .sch.waive{background:rgba(88,86,214,.16);color:#6256d6}
+:root[data-theme="dark"] .pitem .sch.waive{color:#a79bff}
 </style>
 </head>
 <body>
@@ -492,7 +494,7 @@ details.dt .dc li{margin:3px 0}
   <details class="dt"><summary><span class="nn">3</span>Qoala Protection</summary><div class="dc"><p>Daftar tier otomatis dibatasi sesuai <b>range harga device</b>, sehingga hanya tier yang cocok yang tampil. Pilih tier dan tenor proteksi; biayanya ditambahkan ke total.</p></div></details>
   <details class="dt"><summary><span class="nn">4</span>Provider</summary><div class="dc"><p>Pilih <b>brand</b> provider, lalu <b>Paket</b>. Harga paket ditambahkan ke total bayar. Lewati bila customer tidak mengambil paket provider.</p></div></details>
   <details class="dt"><summary><span class="nn">5</span>Metode Pembayaran</summary><div class="dc"><p>Pilih salah satu dari tiga metode:</p><ul><li><b>Financing</b>: pilih penyedia, <b>Tenor</b>, <b>DP</b>, dan <b>Biaya Admin</b>. Cicilan dihitung dari harga device dikurangi trade in dan DP, dibagi tenor.</li><li><b>Kartu Kredit</b>: pilih bank, lalu tenor cicilan 0%. Bank dan tenor yang tampil hanya yang berstatus aktif (<b>status_aktif = 1</b>) di tab <b>BANK</b>. Setelah bank dan tenor dipilih muncul petunjuk <b>Gesek di EDC</b> (sesuai kolom <b>edc_type</b>) dan, bila ada, minimum transaksi.</li><li><b>Kartu Debit</b>: pilih bank. Kartu debit <b>dibayar penuh langsung</b>, tanpa pembagian cicilan, sehingga yang tampil adalah total bayar. Petunjuk <b>Gesek di EDC</b> juga ditampilkan untuk bank tersebut.</li></ul></div></details>
-  <details class="dt"><summary><span class="nn">6</span>Promo</summary><div class="dc"><p>Aktif setelah memilih <b>Kartu Kredit</b> atau <b>Kartu Debit</b>. Daftar hanya memuat promo bank yang <b>sesuai kartu terpilih</b>, yang <b>Purchase Amount</b>-nya (harga device promo) ada di antara batas minimal dan maksimal promo, dan yang periodenya belum berakhir. Data promo selalu mengikuti tab <b>Promo Berjalan</b>.</p><p>Tiap promo ditampilkan sebagai: <b>promo • bank • scheme • nominal diskon/cashback • periode</b>. Ketuk satu promo untuk memilihnya.</p><ul><li><b>Direct Discount</b>: langsung memotong harga device. Rinciannya terlihat di Rincian Simulasi (potongan dan harga device setelah promo bank), dan cicilan ikut turun.</li><li><b>CB by Billing</b>: tetap dirinci di simulasi tetapi <b>tidak memotong</b> pembayaran. Cashback diberikan bank kepada customer <b>minimal 3 bulan setelah periode promo berakhir</b>.</li></ul><div class="tip"><b>Catatan:</b> Financing tidak menampilkan promo bank. Promo Samsung sengaja tidak dihitung di kalkulator ini.</div></div></details>
+  <details class="dt"><summary><span class="nn">6</span>Promo</summary><div class="dc"><p>Aktif setelah memilih <b>Kartu Kredit</b> atau <b>Kartu Debit</b>. Daftar hanya memuat promo bank yang <b>sesuai kartu terpilih</b>, yang <b>Purchase Amount</b>-nya (harga device promo) ada di antara batas minimal dan maksimal promo, dan yang periodenya belum berakhir. Data promo selalu mengikuti tab <b>Promo Berjalan</b>.</p><p>Tiap promo ditampilkan sebagai: <b>promo • bank • scheme • nominal diskon/cashback • periode</b>. Ketuk satu promo untuk memilihnya.</p><ul><li><b>Direct Discount</b>: langsung memotong harga device. Rinciannya terlihat di Rincian Simulasi (potongan dan harga device setelah promo bank), dan cicilan ikut turun.</li><li><b>CB by Billing</b>: tetap dirinci di simulasi tetapi <b>tidak memotong</b> pembayaran. Cashback diberikan bank kepada customer <b>minimal 3 bulan setelah periode promo berakhir</b>.</li><li><b>Free Waive 1x / 2x</b>: gratis cicilan. Harga <b>tidak dipotong</b>, tetapi N cicilan dari tenor digratiskan, sehingga customer hanya membayar (tenor − N) cicilan. Hanya berlaku untuk Kartu Kredit.</li></ul><div class="tip"><b>Catatan:</b> Financing tidak menampilkan promo bank. Promo Samsung sengaja tidak dihitung di kalkulator ini.</div></div></details>
   <details class="dt"><summary><span class="nn">7</span>Rincian Simulasi &amp; Sales Talk</summary><div class="dc"><p>Rincian Simulasi (kolom kanan di desktop, kartu biru di ponsel) merangkum seluruh komponen. <b>Saran Sales Talk</b> tersusun otomatis dari pilihan Anda.</p><ul><li><b>COPY SALES TALK</b>: menyalin teks sales talk.</li><li><b>BAGIKAN</b>: membuka menu bagikan berisi ringkasan lengkap (device, harga, trade in, metode, promo, total).</li></ul></div></details>
  </div>
  <div class="h2"><i></i>Membaca Rincian Simulasi</div>
@@ -501,6 +503,7 @@ details.dt .dc li{margin:3px 0}
   <tr><td>Potongan promo device</td><td>Selisih harga normal dan harga promo device.</td></tr>
   <tr><td>Direct Discount</td><td>Promo bank yang langsung memotong harga device (menghasilkan "Harga device setelah promo bank").</td></tr>
   <tr><td>Cashback by Billing</td><td>Hanya informasi: tidak mengurangi total bayar. Cashback dari bank minimal 3 bulan setelah promo berakhir.</td></tr>
+  <tr><td>Free Waive</td><td>Gratis N cicilan dari tenor: harga tidak dipotong, jumlah cicilan yang dibayar berkurang (tenor − N). Hemat = N × cicilan per bulan.</td></tr>
   <tr><td>Qoala / Provider</td><td>Biaya proteksi dan paket provider yang dipilih (ditambahkan).</td></tr>
   <tr><td>Trade In / DP</td><td>Nilai trade in dan uang muka (mengurangi pokok cicilan).</td></tr>
   <tr><td>Biaya Admin</td><td>Hanya untuk Financing, ditambahkan ke total bayar.</td></tr>
@@ -1048,7 +1051,8 @@ async function initApp(){
 
 /* ===== v4: promo, pembayaran (kredit/debit/financing), rincian, idle-logout, Run khusus admin ===== */
 const CB_NOTE='Cashback by Billing tidak memotong pembayaran saat transaksi. Cashback diberikan oleh bank kepada customer minimal 3 bulan setelah periode promo ini berakhir.';
-function schemeKind(s){s=String(s||'');if(/direct/i.test(s))return 'direct';if(/cb|cashback|billing/i.test(s))return 'cb';return 'other'}
+function schemeKind(s){s=String(s||'');if(/direct/i.test(s))return 'direct';if(/waive|free\s*cicilan|gratis\s*cicilan/i.test(s))return 'waive';if(/cb|cashback|billing/i.test(s))return 'cb';return 'other'}
+function waiveCount(p){const n=Number(p&&p.waive);if(n>0)return n;const m=String(p&&p.scheme||'').match(/(\d+)\s*(x|kali|bulan)?/i);return m?Number(m[1]):1}
 function isDebitPromo(x){return /debit/i.test(x.bank||'')}
 function bankKey(s){return normalizeBank(String(s||'').replace(/debit/ig,''))}
 function creditBanks(){return arr(DATA.card_options).filter(x=>arr(x.tenors).length)}
@@ -1056,13 +1060,14 @@ function debitBanks(){return arr(DATA.debit_options&&DATA.debit_options.length?D
 function selectedPromoOptions(){
   if(!['card','debit'].includes(state.payment)||!state.card)return [];
   const base=Number(quoteBase().promoBase||0),debit=state.payment==='debit',k=bankKey(state.card);
-  return arr(DATA.promos).filter(x=>bankKey(x.bank)===k&&isDebitPromo(x)===debit&&base>=Number(x.min||0)&&base<=(Number(x.max)||1e15)&&promoActive(x)).map(x=>({...x,key:`${x.promo}|${x.bank}|${x.period}|${x.scheme}|${x.min}|${x.max}|${x.discount}`}));
+  return arr(DATA.promos).filter(x=>bankKey(x.bank)===k&&isDebitPromo(x)===debit&&!(debit&&schemeKind(x.scheme)==='waive')&&base>=Number(x.min||0)&&base<=(Number(x.max)||1e15)&&promoActive(x)).map(x=>({...x,key:`${x.promo}|${x.bank}|${x.period}|${x.scheme}|${x.min}|${x.max}|${x.discount}`}));
 }
-function quote(){
+function quote(pk){
+  const pkey=pk===undefined?state.promo:pk;
   const b=quoteBase();if(!b.p)return {};
   const isFin=state.payment==='financing',isDebit=state.payment==='debit';
   const promoOptions=selectedPromoOptions();
-  let promo=null;if(state.promo)promo=promoOptions.find(x=>String(x.key)===String(state.promo))||null;
+  let promo=null;if(pkey)promo=promoOptions.find(x=>String(x.key)===String(pkey))||null;
   const kind=promo?schemeKind(promo.scheme):'';
   const directDiscount=kind==='direct'?Math.max(0,Number(promo.discount||0)):0;
   const billingCashback=kind==='cb'?Math.max(0,Number(promo.discount||0)):0;
@@ -1079,7 +1084,11 @@ function quote(){
   const total=Math.max(0,subtotal-directDiscount);
   const netAfterBilling=Math.max(0,total-billingCashback);
   const monthlyAll=tenor?Math.max(0,deviceAfterPromo-b.trade-(isFin?b.dp:0)+b.qTotal+b.provTotal)/tenor:0;
-  return {...b,principal,upfront,monthly,methodLabel,promo,promoKind:kind,promoOptions,directDiscount,billingCashback,deviceAfterPromo,subtotal,total,netAfterBilling,qMonthly,provMonthly,monthlyAll,isDebit,tenor};
+  const waiveN=kind==='waive'&&tenor?Math.min(waiveCount(promo),tenor):0;
+  const waiveSaving=waiveN?monthlyAll*waiveN:0;
+  const payableMonths=tenor?tenor-waiveN:0;
+  const totalAfterWaive=Math.max(0,total-waiveSaving);
+  return {...b,principal,upfront,monthly,methodLabel,promo,promoKind:kind,promoOptions,directDiscount,billingCashback,deviceAfterPromo,subtotal,total,netAfterBilling,qMonthly,provMonthly,monthlyAll,isDebit,tenor,waiveN,waiveSaving,payableMonths,totalAfterWaive};
 }
 function setPayment(m){state.payment=m;if(m!=='financing')state.financing='';state.card='';state.promo='';state.tenor=m==='debit'?0:3;autoQoala();render()}
 function pickCard(v){state.card=v;const c=arr(DATA.card_options).find(x=>x.name===v);state.tenor=(c&&c.tenors&&c.tenors[0])||3;state.promo='';autoQoala();render()}
@@ -1093,11 +1102,15 @@ function promoDetailHtml(q){
   if(!q.promo)return '';
   if(q.promoKind==='direct')return `<div class="mini-note"><b>Direct Discount:</b> langsung memotong harga device sebesar <b>${IDR(q.directDiscount)}</b> (harga device menjadi <b>${IDR(q.deviceAfterPromo)}</b>). Rinciannya ada di Rincian Simulasi.</div>`;
   if(q.promoKind==='cb')return `<div class="mini-note"><b>CB by Billing:</b> estimasi cashback <b>${IDR(q.billingCashback)}</b>. ${esc(CB_NOTE)} Karena itu total bayar saat transaksi <b>tidak berkurang</b>; perkiraan bersih setelah cashback <b>${IDR(q.netAfterBilling)}</b>.</div>`;
+  if(q.promoKind==='waive')return `<div class="mini-note"><b>${esc(q.promo.scheme)}:</b> promo gratis cicilan, <b>tidak memotong harga</b>. ${q.waiveN} cicilan dari tenor ${q.tenor} bulan digratiskan, jadi customer hanya membayar <b>${q.payableMonths} cicilan</b> × ${IDR(q.monthlyAll)} = <b>${IDR(q.monthlyAll*q.payableMonths)}</b>. Estimasi hemat <b>${IDR(q.waiveSaving)}</b>.</div>`;
   return `<div class="mini-note">Scheme "${esc(q.promo.scheme)}" belum dikenali, jadi tidak mengubah perhitungan.</div>`;
 }
-function promoItemHtml(x,i,sel){
-  const kind=schemeKind(x.scheme);
-  return `<button type="button" class="pitem ${sel?'sel':''}" role="radio" aria-checked="${sel?'true':'false'}" onclick="setPromoIdx(${i})"><span class="rad"></span><span class="ptxt"><span class="pl"><b>${esc(x.promo)}</b> • ${esc(x.bank)} • <span class="sch ${kind}">${esc(x.scheme)}</span> • <span class="amt">${IDR(x.discount)}</span> • <span class="per">${esc(x.period||'-')}</span></span>${kind==='cb'?'<span class="pn">Tidak memotong harga. Cashback dari bank minimal 3 bulan setelah promo berakhir.</span>':kind==='direct'?'<span class="pn">Langsung memotong harga device.</span>':''}</span></button>`;
+function promoItemHtml(x,i,sel,qn){
+  const kind=schemeKind(x.scheme),wn=kind==='waive'?waiveCount(x):0;
+  const ten=qn&&qn.tenor?qn.tenor:0,save=wn&&ten&&qn.monthlyAll?qn.monthlyAll*Math.min(wn,ten):0;
+  const amt=kind==='waive'?`Gratis ${wn}× cicilan`:IDR(x.discount);
+  const note=kind==='cb'?'Tidak memotong harga. Cashback dari bank minimal 3 bulan setelah promo berakhir.':kind==='direct'?'Langsung memotong harga device.':kind==='waive'?`Tidak memotong harga. ${wn} cicilan gratis dari tenor${ten?' '+ten+' bulan':''}${save?` (hemat ±${IDR(save)})`:''}.`:'';
+  return `<button type="button" class="pitem ${sel?'sel':''}" role="radio" aria-checked="${sel?'true':'false'}" onclick="setPromoIdx(${i})"><span class="rad"></span><span class="ptxt"><span class="pl"><b>${esc(x.promo)}</b> • ${esc(x.bank)} • <span class="sch ${kind}">${esc(x.scheme)}</span> • <span class="amt">${amt}</span> • <span class="per">${esc(x.period||'-')}</span></span>${note?`<span class="pn">${note}</span>`:''}</span></button>`;
 }
 function payStepHtml(q,fin,card){
   const pm=state.payment,tb=(m,l)=>`<button class="paybtn ${pm===m?'active':''}" onclick="setPayment('${m}')">${l}</button>`;
@@ -1108,10 +1121,11 @@ function payStepHtml(q,fin,card){
   return `<section class="card c-pay"><div class="section-head"><div class="step">5</div><div><div class="section-title">Metode Pembayaran</div><div class="section-sub">Pilih Financing, Kartu Kredit, atau Kartu Debit</div></div></div><div class="payrow p3">${tb('financing','Financing')}${tb('card','Kartu Kredit')}${tb('debit','Kartu Debit')}</div>${body}</section>`;
 }
 function promoStepHtml(q,promos){
+  const qn=quote(null);
   let body;
   if(state.payment==='financing')body='<div class="mini-note">Promo bank aktif setelah memilih Kartu Kredit atau Kartu Debit. Financing tidak menampilkan promo bank.</div>';
   else if(!state.card)body=`<div class="mini-note">Pilih ${state.payment==='debit'?'bank kartu debit':'kartu kredit'} di langkah 5 untuk melihat promo bank yang sesuai.</div>`;
-  else body=`<div class="grid"><div class="field full"><label class="label">Purchase Amount (harga device promo)</label><input class="control" value="${IDR(q.promoBase||0)}" readonly></div></div>`+(promos.length?`<div class="plist" role="radiogroup" aria-label="Promo bank"><button type="button" class="pitem none ${q.promo?'':'sel'}" role="radio" aria-checked="${q.promo?'false':'true'}" onclick="setPromoIdx(-1)"><span class="rad"></span><span class="ptxt"><span class="pl"><b>Tidak pakai promo bank</b></span></span></button>${promos.map((x,i)=>promoItemHtml(x,i,!!(q.promo&&q.promo.key===x.key))).join('')}</div>`:`<div class="mini-note">Tidak ada promo ${esc(state.card)} yang aktif untuk Purchase Amount ${IDR(q.promoBase||0)} saat ini.</div>`)+`<div id="promoDetail">${promoDetailHtml(q)}</div>`;
+  else body=`<div class="grid"><div class="field full"><label class="label">Purchase Amount (harga device promo)</label><input class="control" value="${IDR(q.promoBase||0)}" readonly></div></div>`+(promos.length?`<div class="plist" role="radiogroup" aria-label="Promo bank"><button type="button" class="pitem none ${q.promo?'':'sel'}" role="radio" aria-checked="${q.promo?'false':'true'}" onclick="setPromoIdx(-1)"><span class="rad"></span><span class="ptxt"><span class="pl"><b>Tidak pakai promo bank</b></span></span></button>${promos.map((x,i)=>promoItemHtml(x,i,!!(q.promo&&q.promo.key===x.key),qn)).join('')}</div>`:`<div class="mini-note">Tidak ada promo ${esc(state.card)} yang aktif untuk Purchase Amount ${IDR(q.promoBase||0)} saat ini.</div>`)+`<div id="promoDetail">${promoDetailHtml(q)}</div>`;
   return `<section class="card c-promo"><div class="section-head"><div class="step">6</div><div><div class="section-title">PROMO</div><div class="section-sub">Hanya promo bank yang sesuai kartu terpilih dan range Purchase Amount (min–max)</div></div></div>${body}</section>`;
 }
 function summaryHtml(q){
@@ -1119,7 +1133,8 @@ function summaryHtml(q){
   const fin=state.payment==='financing',deb=q.isDebit;
   const direct=q.directDiscount>0?`<div class="srow"><span>Promo Direct Discount — ${esc(q.promo.promo)}${state.card?' ('+esc(state.card)+')':''}</span><strong class="green">-${IDR(q.directDiscount)}</strong></div><div class="srow"><span>Harga device setelah promo bank</span><strong>${IDR(q.deviceAfterPromo)}</strong></div>`:'';
   const cb=q.billingCashback>0?`<div class="srow"><span>Cashback by Billing — ${esc(q.promo.promo)} (dari bank, tidak memotong)</span><strong class="green">${IDR(q.billingCashback)}</strong></div><div class="srow"><span>Perkiraan bersih setelah cashback</span><strong class="green">${IDR(q.netAfterBilling)}</strong></div>`:'';
-  return `<div class="rows"><div class="srow"><span>Harga normal</span><strong class="strike">${IDR(q.normal)}</strong></div><div class="srow"><span>Potongan promo device</span><strong class="green">-${IDR(q.deviceDisc)}</strong></div><div class="srow"><span>Harga device promo</span><strong>${IDR(q.device)}</strong></div>${direct}<div class="srow"><span>Qoala</span><strong>+${IDR(q.qTotal)}</strong></div><div class="srow"><span>Provider</span><strong>+${IDR(q.provTotal)}</strong></div><div class="srow"><span>Trade In ${state.tradeGrade?`(Grade ${esc(state.tradeGrade)})`:''}</span><strong>-${IDR(q.trade)}</strong></div>${fin?`<div class="srow"><span>DP</span><strong>-${IDR(q.upfront)}</strong></div><div class="srow"><span>Biaya Admin</span><strong>+${IDR(q.admin)}</strong></div>`:''}<div class="srow total"><span>Total Bayar Customer</span><strong>${IDR(q.total)}</strong></div>${cb}${deb?'<div class="srow"><span>Cara bayar</span><strong>Bayar penuh (tanpa cicilan)</strong></div>':`<div class="srow"><span>Estimasi beban / bulan</span><strong>${IDR(q.monthlyAll)}</strong></div>`}</div>${q.billingCashback>0?`<div class="tiny">${esc(CB_NOTE)}</div>`:''}<div class="big">${deb?IDR(q.total):IDR(q.monthlyAll)+' / bulan'}</div><div class="tiny">Metode: ${esc(q.methodLabel)}${q.promo?` • ${esc(q.promo.promo)} • ${esc(q.promo.scheme)}`:''}</div>`;
+  const wv=q.waiveN>0?`<div class="srow"><span>${esc(q.promo.scheme)} — ${esc(q.promo.promo)} (gratis ${q.waiveN} cicilan, tidak memotong harga)</span><strong class="green">-${IDR(q.waiveSaving)}</strong></div><div class="srow"><span>Cicilan yang dibayar customer</span><strong>${q.payableMonths} dari ${q.tenor} bulan</strong></div><div class="srow"><span>Total pembayaran setelah free waive</span><strong class="green">${IDR(q.totalAfterWaive)}</strong></div>`:'';
+  return `<div class="rows"><div class="srow"><span>Harga normal</span><strong class="strike">${IDR(q.normal)}</strong></div><div class="srow"><span>Potongan promo device</span><strong class="green">-${IDR(q.deviceDisc)}</strong></div><div class="srow"><span>Harga device promo</span><strong>${IDR(q.device)}</strong></div>${direct}<div class="srow"><span>Qoala</span><strong>+${IDR(q.qTotal)}</strong></div><div class="srow"><span>Provider</span><strong>+${IDR(q.provTotal)}</strong></div><div class="srow"><span>Trade In ${state.tradeGrade?`(Grade ${esc(state.tradeGrade)})`:''}</span><strong>-${IDR(q.trade)}</strong></div>${fin?`<div class="srow"><span>DP</span><strong>-${IDR(q.upfront)}</strong></div><div class="srow"><span>Biaya Admin</span><strong>+${IDR(q.admin)}</strong></div>`:''}<div class="srow total"><span>Total Bayar Customer</span><strong>${IDR(q.total)}</strong></div>${cb}${wv}${deb?'<div class="srow"><span>Cara bayar</span><strong>Bayar penuh (tanpa cicilan)</strong></div>':`<div class="srow"><span>Estimasi beban / bulan</span><strong>${IDR(q.monthlyAll)}</strong></div>`}</div>${q.billingCashback>0?`<div class="tiny">${esc(CB_NOTE)}</div>`:''}${q.waiveN>0?`<div class="tiny">Free Waive: harga tidak dipotong. ${q.waiveN} dari ${q.tenor} cicilan digratiskan, customer membayar ${q.payableMonths} cicilan × ${IDR(q.monthlyAll)} per bulan.</div>`:''}<div class="big">${deb?IDR(q.total):IDR(q.monthlyAll)+' / bulan'}</div><div class="tiny">Metode: ${esc(q.methodLabel)}${q.promo?` • ${esc(q.promo.promo)} • ${esc(q.promo.scheme)}`:''}</div>`;
 }
 function salesTalk(q){
   if(!q.p)return 'Pilih device terlebih dahulu untuk membuat sales talk.';
@@ -1136,13 +1151,14 @@ function salesTalk(q){
   if(q.promo){
     if(q.promoKind==='direct')L.push(`Ada promo ${q.promo.promo}: potongan langsung ${IDR(q.directDiscount)}, sehingga harga device menjadi ${IDR(q.deviceAfterPromo)} dan total bayar ${IDR(q.total)}.`);
     else if(q.promoKind==='cb')L.push(`Ada promo ${q.promo.promo} dari ${q.promo.bank}: cashback ${IDR(q.billingCashback)} (CB by Billing). Cashback tidak memotong pembayaran saat transaksi dan diberikan bank minimal 3 bulan setelah periode promo berakhir.`);
+    else if(q.promoKind==='waive')L.push(q.waiveN>0?`Ada promo ${q.promo.promo} dari ${q.promo.bank}: ${q.promo.scheme}, yaitu gratis ${q.waiveN} cicilan. Harga tidak dipotong, tetapi dari tenor ${q.tenor} bulan Kakak hanya membayar ${q.payableMonths} cicilan (${IDR(q.monthlyAll)} per bulan), estimasi hemat ${IDR(q.waiveSaving)}.`:`Promo ${q.promo.promo} (${q.promo.scheme}) berlaku untuk cicilan kartu kredit ${q.promo.bank}.`);
     else L.push(`Promo ${q.promo.promo} (${q.promo.scheme}) tercatat untuk ${q.promo.bank}.`);
   }else L.push('Belum ada promo bank yang dipilih.');
   return L.join('\n');
 }
 async function shareAll(){
   const q=quote();
-  const promoLine=q.promo?(q.promoKind==='direct'?`${q.promo.promo} — Direct Discount — -${IDR(q.directDiscount)} (memotong harga device)`:q.promoKind==='cb'?`${q.promo.promo} — CB by Billing — ${IDR(q.billingCashback)} (tidak memotong; cashback dari bank minimal 3 bulan setelah promo berakhir)`:`${q.promo.promo} — ${q.promo.scheme}`):'Tidak dipilih';
+  const promoLine=q.promo?(q.promoKind==='direct'?`${q.promo.promo} — Direct Discount — -${IDR(q.directDiscount)} (memotong harga device)`:q.promoKind==='cb'?`${q.promo.promo} — CB by Billing — ${IDR(q.billingCashback)} (tidak memotong; cashback dari bank minimal 3 bulan setelah promo berakhir)`:q.promoKind==='waive'?`${q.promo.promo} — ${q.promo.scheme} — gratis ${q.waiveN} cicilan (tidak memotong harga; bayar ${q.payableMonths} dari ${q.tenor} cicilan, hemat ±${IDR(q.waiveSaving)})`:`${q.promo.promo} — ${q.promo.scheme}`):'Tidak dipilih';
   const text=`KALKULATOR PROMO APPLE\n\nDevice: ${q.p?.description||'-'}\nHarga normal: ${IDR(q.normal)}\nHarga promo: ${IDR(q.device)}\nTrade In: ${state.tradeBrand?fmtBrand(state.tradeBrand)+' / '+fmtName(state.tradeModel)+' / Grade '+state.tradeGrade+' = '+IDR(q.trade):'Tidak dipilih'}\nMetode: ${q.methodLabel||'-'}\nQoala: ${q.q?q.q.description+' — '+IDR(q.qTotal):'Tidak dipilih'}\nProvider: ${q.prov?q.prov.description+' — '+IDR(q.provTotal):'Tidak dipilih'}\nPromo: ${promoLine}\nTotal bayar: ${IDR(q.total)}\n${q.billingCashback?'Perkiraan bersih setelah cashback: '+IDR(q.netAfterBilling)+'\n':''}${q.isDebit?'Cara bayar: bayar penuh (tanpa cicilan)':'Estimasi / bulan: '+IDR(q.monthlyAll)}\n\nSALES TALK\n${salesTalk(q)}`;
   if(navigator.share){try{await navigator.share({title:'Simulasi Promo Apple',text})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);alert('Rincian sudah dicopy.')}catch(e){prompt('Bagikan rincian:',text)}}

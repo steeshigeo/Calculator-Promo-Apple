@@ -455,10 +455,21 @@ def period_end(period, today):
         return None
 
 
+WAIVE_RE = re.compile(r"waive|free\s*cicilan|gratis\s*cicilan|free\s*installment", re.I)
+
+
+def waive_count(scheme):
+    """Jumlah cicilan gratis dari teks scheme, mis. 'Free Waive 2x' -> 2 (default 1)."""
+    m = re.search(r"(\d+)\s*(x|kali|bulan)?", text(scheme), re.I)
+    return int(m.group(1)) if m else 1
+
+
 def normalize_scheme(raw):
     low = text(raw).lower()
     if "direct" in low or "potong" in low:
         return "Direct Discount"
+    if WAIVE_RE.search(low):
+        return f"Free Waive {waive_count(low)}x"
     if "cashback" in low or "billing" in low or re.match(r"^cb\b", low):
         return "CB by Billing"
     return text(raw)
@@ -504,16 +515,19 @@ def parse_promos(rows, today, warnings=None):
             carry = text(cell(row, idx["period"]))
         if not promo or not bank or not scheme:
             continue
-        if scheme not in ("Direct Discount", "CB by Billing"):
+        if scheme not in ("Direct Discount", "CB by Billing") and not WAIVE_RE.search(scheme):
             unknown.add(scheme)
         end = period_end(period, today)
-        out.append({
+        rec = {
             "promo": promo, "period": period, "bank": bank, "scheme": scheme,
             "min": num(cell(row, idx["min"])), "max": num(cell(row, idx["max"])), "discount": num(cell(row, idisc)),
             "end_date": end.isoformat() if end else None,
-        })
+        }
+        if WAIVE_RE.search(scheme):
+            rec["waive"] = waive_count(scheme)  # jumlah cicilan gratis (tidak memotong harga)
+        out.append(rec)
     if unknown and warnings is not None:
-        warnings.append(f"Scheme promo tidak dikenali (ditampilkan tanpa potongan): {sorted(unknown)}. Gunakan 'Direct Discount' atau 'CB by Billing'.")
+        warnings.append(f"Scheme promo tidak dikenali (ditampilkan tanpa potongan): {sorted(unknown)}. Gunakan 'Direct Discount', 'CB by Billing', atau 'Free Waive Nx'.")
     return out
 
 

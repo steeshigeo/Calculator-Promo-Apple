@@ -454,6 +454,49 @@ details.dt .dc li{margin:3px 0}
 .login-input+.login-label{margin-top:12px}
 .login-mark,.brandmark{background:var(--grad);color:#fff;border-color:rgba(255,255,255,.4)}
 @media(prefers-reduced-motion:reduce){.hero,.login-card,.login-overlay::after{animation:none!important}.card{transition:none}}
+
+/* ===== v7: poles lanjutan ===== */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,80,140,.13) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+:root[data-theme="dark"] body::after{background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1.2px)}
+.top{box-shadow:0 14px 40px rgba(32,52,112,.16),var(--inset)}
+.brandmark,.login-mark{box-shadow:0 8px 20px rgba(60,90,255,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.hero{padding:26px 24px}
+.hero-kicker{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.hero-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:#7dffb8;box-shadow:0 0 0 4px rgba(125,255,184,.25);animation:dotp 2s ease-in-out infinite}
+@keyframes dotp{50%{box-shadow:0 0 0 7px rgba(125,255,184,0)}}
+.hero-title{font-size:32px;margin-top:12px;text-shadow:0 2px 18px rgba(0,30,120,.28)}
+.hero-badges .badge{padding:8px 13px}
+.section-head{padding-bottom:12px;border-bottom:1px solid var(--hair);margin-bottom:16px}
+.step{width:34px;height:34px;box-shadow:0 0 0 4px var(--soft),0 8px 16px rgba(0,122,255,.3)}
+.card::after{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:2px;background:var(--grad);opacity:0;transform:scaleX(.3);transition:opacity .3s,transform .4s}
+@media(hover:hover){.card:hover::after{opacity:.9;transform:none}.summary::after,.col-side .card::after{display:none}}
+.control{height:52px;border-radius:18px;box-shadow:inset 0 1px 2px rgba(20,30,60,.05)}
+.label{letter-spacing:.2px}
+.stat{border-radius:22px;transition:transform .2s}
+@media(hover:hover){.stat:hover{transform:translateY(-2px)}}
+.mini-note{border-left:3px solid var(--accent)}
+.payrow{box-shadow:inset 0 1px 3px rgba(20,30,60,.08)}
+.srow.total{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin-top:8px}
+.summary .big{font-size:36px;text-align:center;margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.25)}
+.summary .tiny{text-align:center}
+.pitem.sel{background:linear-gradient(135deg,var(--soft),rgba(106,92,255,.12))}
+.action{transition:transform .15s,box-shadow .2s}.action:hover{box-shadow:0 8px 22px rgba(0,122,255,.25)}
+.toast{top:auto;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--bar)}
+.toast.show{transform:translate(-50%,0)}
+.sb-item{transition:background .25s,transform .15s,padding .2s}.sb-item:hover{transform:translateX(3px)}
+.phero{background-size:200% 200%;animation:heroFlow 14s ease-in-out infinite}
+/* login */
+.login-card{padding:30px 26px 24px;box-shadow:0 30px 80px rgba(40,70,200,.22),var(--shadow),var(--inset)}
+.login-mark{width:56px;height:56px;border-radius:19px}
+.login-mark svg{width:27px;height:27px}
+.login-title{font-size:19px;white-space:nowrap}
+.login-sub{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--soft-line);color:var(--accent-ink);font-weight:650}
+.login-input{height:54px;border-radius:18px;transition:border-color .2s,box-shadow .2s}
+.login-btn{height:54px;margin-top:20px;font-size:14.5px}
+.login-btn:hover{box-shadow:0 12px 28px rgba(0,122,255,.45)}
+.login-error{color:var(--muted);text-align:center;margin-top:12px}
+.login-error.bad{color:var(--bad);font-weight:600}
+@media(prefers-reduced-motion:reduce){.hero-kicker::before,.phero{animation:none!important}}
 </style>
 </head>
 <body>
@@ -462,11 +505,11 @@ details.dt .dc li{margin:3px 0}
     <div class="login-brand"><div class="login-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></div><div><div class="login-title">Kalkulator Promo Apple</div><div class="login-sub">Akses staff</div></div></div>
     <label class="login-label" for="loginName">Nama staff</label>
     <input id="loginName" class="login-input" type="text" placeholder="Nama sesuai data staff" autocomplete="username" autocapitalize="words" onkeydown="if(event.key==='Enter')$i('loginPassword').focus()">
-    <label class="login-label" for="loginPassword">NIK <span style="font-weight:500">(atau password umum)</span></label>
-    <input id="loginPassword" class="login-input" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="login-label" for="loginPassword">NIK</label>
+    <input id="loginPassword" class="login-input" type="password" placeholder="Masukkan NIK" inputmode="text" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="login-btn" onclick="doLogin()">MASUK</button>
     <div class="login-error" id="loginError"></div>
-    <div class="admin-note" style="text-align:center">Masuk dengan nama dan NIK Anda. Password umum tetap bisa dipakai (kosongkan nama). Kendala login? Hubungi admin.</div>
+    <div class="admin-note" style="text-align:center">Kendala login? Hubungi admin.</div>
   </div>
 </div>
 
@@ -517,7 +560,7 @@ details.dt .dc li{margin:3px 0}
  <div class="phero"><div class="k">Guide</div><h1>Panduan Penggunaan</h1><p>Dari login sampai sales talk siap kirim. Ikuti urutan 6 langkah, dan hasilnya langsung tersusun di Rincian Simulasi.</p></div>
  <div class="h2"><i></i>Mulai cepat</div>
  <div class="qs">
-  <div class="card"><div class="n">1</div><b>Masuk</b><p>Masukkan password staff. Sesi otomatis berakhir bila tidak ada aktivitas selama 15 menit.</p></div>
+  <div class="card"><div class="n">1</div><b>Masuk</b><p>Masukkan nama dan NIK Anda. Sesi otomatis berakhir bila tidak ada aktivitas selama 15 menit.</p></div>
   <div class="card"><div class="n">2</div><b>Pilih kategori</b><p>iPhone, iPad, Apple Watch, atau Mac lewat tab di bagian atas.</p></div>
   <div class="card"><div class="n">3</div><b>Isi langkah 1–6</b><p>Device, Trade In, Qoala, Provider, Metode Pembayaran, lalu Promo.</p></div>
   <div class="card"><div class="n">4</div><b>Kirim ke customer</b><p>Salin atau bagikan sales talk dengan tombol di bagian bawah layar.</p></div>
@@ -636,6 +679,7 @@ details.dt .dc li{margin:3px 0}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
+<script>(function(){var e=document.getElementById('loginError');if(!e)return;function f(){e.classList.toggle('bad',/salah|gagal|masukkan nik|butuh/i.test(e.textContent))}new MutationObserver(f).observe(e,{childList:true,characterData:true,subtree:true});f()})()</script>
 <script>
 const SESSION_DURATION_MS=15*60*1000;
 const DATA_URL='data.json';
@@ -941,7 +985,7 @@ async function verifyStaffNik(name,nik){
 }
 async function doLogin(){
   const val=$i('loginPassword').value,err=$i('loginError');
-  if(!val){err.textContent='Masukkan password.';return}
+  if(!val){err.textContent='Masukkan NIK.';return}
   err.textContent='Memeriksa…';
   try{
     if(!ACCESS)await loadAccess();
@@ -949,14 +993,14 @@ async function doLogin(){
     const nm=(($i('loginName')||{}).value||'').trim();
     if(nm){const m=await verifyStaffNik(nm,val);if(m){role='staff';who=m}}
     if(!role){if(await verifyPw(val,ACCESS.staff))role='staff';else if(await verifyPw(val,ACCESS.admin))role='admin'}
-    if(!role){await sleep(450);err.textContent=nm?'Nama atau NIK salah.':'Password salah.';return}
+    if(!role){await sleep(450);err.textContent='Nama atau NIK salah.';return}
     setLoginSession(role,secretVer(role));$i('loginOverlay').style.display='none';err.textContent='';$i('loginPassword').value='';if($i('loginName'))$i('loginName').value='';showPage('home');if(who)toast('Halo, '+who+'!',3200);
   }catch(e){err.textContent=e.message||'Gagal memeriksa password.'}
 }
 function enforceLogin(){
   const at=Number(ses('maptech_last')||0);
   if(at&&sessionValid()&&IDLE_MS-(Date.now()-at)>0){$i('loginOverlay').style.display='none';scheduleAutoLogout();startLiveSync();applyRoleUI();return}
-  clearLoginSession();showLoginOverlay('Silakan masukkan password untuk memulai sesi 15 menit.');
+  clearLoginSession();showLoginOverlay('Masukkan nama dan NIK untuk memulai sesi 15 menit.');
 }
 function startLiveSync(){
   if(liveSyncTimer)clearInterval(liveSyncTimer);loadLiveData(false);

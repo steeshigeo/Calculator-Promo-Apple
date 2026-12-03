@@ -421,17 +421,52 @@ details.dt .dc li{margin:3px 0}
 .sidebar .sb-scroll>.sb-label:first-child{padding-top:4px}
 .pitem .sch.waive{background:rgba(88,86,214,.16);color:#6256d6}
 :root[data-theme="dark"] .pitem .sch.waive{color:#a79bff}
+
+/* ===== v6: poles tampilan (Liquid Glass tetap, lebih hidup) ===== */
+:root{--grad:linear-gradient(135deg,#2f95ff,#6a5cff 60%,#32ade6)}
+.title,.login-title,.sb-title{background:linear-gradient(90deg,var(--ink),var(--accent-ink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero{background:linear-gradient(125deg,rgba(0,122,255,.96),rgba(106,92,255,.9) 55%,rgba(50,173,230,.95));background-size:200% 200%;animation:heroFlow 14s ease-in-out infinite}
+@keyframes heroFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;left:-70px;bottom:-110px;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 68%);pointer-events:none}
+.badge{transition:transform .2s,background .2s}.badge:hover{transform:translateY(-1px);background:rgba(255,255,255,.28)}
+.card{transition:transform .25s cubic-bezier(.32,.72,0,1),box-shadow .25s}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 24px 56px rgba(32,52,112,.2),var(--inset)}.col-side .card:hover,.summary:hover{transform:none}}
+.step{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 14px rgba(0,122,255,.32)}
+.summary .step{background:rgba(255,255,255,.18);box-shadow:none;border:1px solid rgba(255,255,255,.3)}
+.section-title{letter-spacing:-.3px}
+.control{transition:border-color .2s,box-shadow .2s,background-color .2s}
+.control:hover:not(:disabled){border-color:var(--soft-line)}
+.stat.promo{background:linear-gradient(135deg,var(--soft),rgba(106,92,255,.10))}
+.stat .v{background:linear-gradient(90deg,var(--ink),var(--accent-ink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat.promo .v{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tab.active{background:var(--seg-on);box-shadow:var(--seg-shadow),inset 0 -2px 0 var(--accent)}
+.paybtn.active,.action.primary,.login-btn,.btn{background:var(--grad)}
+.paybtn.active{box-shadow:0 8px 20px rgba(0,122,255,.4)}
+.pitem{transition:transform .18s,background .2s,border-color .2s,box-shadow .2s}
+@media(hover:hover){.pitem:hover{transform:translateX(3px);border-color:var(--soft-line)}}
+.summary{box-shadow:0 22px 56px rgba(14,40,110,.34),var(--inset)}
+.big{background:linear-gradient(90deg,#fff,#b8dcff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.talk{border-left:3px solid var(--accent)}
+.login-card{animation:loginIn .6s cubic-bezier(.32,.72,0,1) both}
+@keyframes loginIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.login-overlay::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:8%;bottom:10%;background:radial-gradient(circle,var(--b2),transparent 70%);filter:blur(24px);animation:floaty 9s ease-in-out infinite;pointer-events:none}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+.login-input+.login-label{margin-top:12px}
+.login-mark,.brandmark{background:var(--grad);color:#fff;border-color:rgba(255,255,255,.4)}
+@media(prefers-reduced-motion:reduce){.hero,.login-card,.login-overlay::after{animation:none!important}.card{transition:none}}
 </style>
 </head>
 <body>
 <div class="login-overlay" id="loginOverlay">
   <div class="login-card">
     <div class="login-brand"><div class="login-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></div><div><div class="login-title">Kalkulator Promo Apple</div><div class="login-sub">Akses staff</div></div></div>
-    <label class="login-label" for="loginPassword">Password</label>
+    <label class="login-label" for="loginName">Nama staff</label>
+    <input id="loginName" class="login-input" type="text" placeholder="Nama sesuai data staff" autocomplete="username" autocapitalize="words" onkeydown="if(event.key==='Enter')$i('loginPassword').focus()">
+    <label class="login-label" for="loginPassword">NIK <span style="font-weight:500">(atau password umum)</span></label>
     <input id="loginPassword" class="login-input" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="login-btn" onclick="doLogin()">MASUK</button>
     <div class="login-error" id="loginError"></div>
-    <div class="admin-note" style="text-align:center">Lupa password? Hubungi admin. Perubahan password berlaku untuk semua staff.</div>
+    <div class="admin-note" style="text-align:center">Masuk dengan nama dan NIK Anda. Password umum tetap bisa dipakai (kosongkan nama). Kendala login? Hubungi admin.</div>
   </div>
 </div>
 
@@ -527,6 +562,7 @@ details.dt .dc li{margin:3px 0}
   <details class="dt"><summary>Kenapa tiba-tiba keluar (logout)?</summary><div class="dc"><p>Sesi staff otomatis berakhir bila tidak ada aktivitas selama 15 menit. Login kembali dengan password staff.</p></div></details>
   <details class="dt"><summary>Tombol Run meminta password</summary><div class="dc"><p>Run hanya boleh dijalankan admin, jadi setiap tap Run meminta password admin.</p></div></details>
   <details class="dt"><summary>Harga device berbeda dengan yang saya harapkan</summary><div class="dc"><p>Buka dropdown <b>Varian / Warna</b> dan pilih unit yang tepat. Satu tipe bisa punya beberapa baris dengan harga berbeda.</p></div></details>
+  <details class="dt"><summary>Bagaimana login memakai nama dan NIK?</summary><div class="dc"><p>Ketik <b>nama</b> sesuai data staff (huruf besar/kecil tidak berpengaruh), lalu isi <b>NIK</b> pada kolom di bawahnya. Bila nama atau NIK belum terdaftar, hubungi admin agar daftar staff diperbarui.</p></div></details>
   <details class="dt"><summary>Lupa password</summary><div class="dc"><p>Hubungi admin. Admin dapat mengganti password staff di menu <b>Admin</b>, dan perubahan berlaku untuk semua staff.</p></div></details>
   <details class="dt"><summary>Getaran tidak terasa</summary><div class="dc"><ul><li>iPhone/iPad: aktifkan <b>Settings → Sounds &amp; Haptics → System Haptics</b>. Versi iOS terbaru hanya merespons sentuhan langsung pada tombol, jadi gunakan ketukan jari biasa.</li><li>Android: pastikan getar sentuhan aktif di pengaturan perangkat.</li><li>Laptop/desktop tidak memiliki motor getar.</li></ul></div></details>
   <details class="dt"><summary>Apakah hasil simulasi final?</summary><div class="dc"><p>Hasil adalah estimasi untuk membantu penjelasan ke customer. Nominal final mengikuti ketentuan resmi dan sistem transaksi.</p></div></details>
@@ -888,16 +924,33 @@ function checkSessionAgainstAccess(){
   if(!sessionValid()){logoutCalculator('Password telah diubah oleh admin. Silakan login kembali.');return}
   if(ses('maptech_adminver')!==null&&!isAdmin()){ses('maptech_adminver',null);applyRoleUI()}
 }
+let STAFF=null;
+const normName=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+async function loadStaff(){
+  try{const r=await fetch('staff.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)&&j.iter>=10000){STAFF=j;try{localStorage.setItem('maptech_staff_cache_v1',JSON.stringify(j))}catch(e){}}}}catch(e){}
+  if(!STAFF){try{const c=JSON.parse(localStorage.getItem('maptech_staff_cache_v1')||'null');if(c&&Array.isArray(c.list))STAFF=c}catch(e){}}
+  return STAFF;
+}
+async function verifyStaffNik(name,nik){
+  const S=await loadStaff();if(!S)return null;
+  const k=String(nik||'').replace(/\s+/g,'');if(!k)return null;
+  for(const e of S.list.filter(x=>normName(x.n)===normName(name))){
+    if((await pbkdf2Hex(k,e.salt,S.iter))===e.hash)return e.n;
+  }
+  return null;
+}
 async function doLogin(){
   const val=$i('loginPassword').value,err=$i('loginError');
   if(!val){err.textContent='Masukkan password.';return}
   err.textContent='Memeriksa…';
   try{
     if(!ACCESS)await loadAccess();
-    let role=null;
-    if(await verifyPw(val,ACCESS.staff))role='staff';else if(await verifyPw(val,ACCESS.admin))role='admin';
-    if(!role){await sleep(450);err.textContent='Password salah.';return}
-    setLoginSession(role,secretVer(role));$i('loginOverlay').style.display='none';err.textContent='';$i('loginPassword').value='';showPage('home');
+    let role=null,who='';
+    const nm=(($i('loginName')||{}).value||'').trim();
+    if(nm){const m=await verifyStaffNik(nm,val);if(m){role='staff';who=m}}
+    if(!role){if(await verifyPw(val,ACCESS.staff))role='staff';else if(await verifyPw(val,ACCESS.admin))role='admin'}
+    if(!role){await sleep(450);err.textContent=nm?'Nama atau NIK salah.':'Password salah.';return}
+    setLoginSession(role,secretVer(role));$i('loginOverlay').style.display='none';err.textContent='';$i('loginPassword').value='';if($i('loginName'))$i('loginName').value='';showPage('home');if(who)toast('Halo, '+who+'!',3200);
   }catch(e){err.textContent=e.message||'Gagal memeriksa password.'}
 }
 function enforceLogin(){

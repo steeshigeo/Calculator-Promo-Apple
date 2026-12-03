@@ -497,6 +497,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .login-error{color:var(--muted);text-align:center;margin-top:12px}
 .login-error.bad{color:var(--bad);font-weight:600}
 @media(prefers-reduced-motion:reduce){.hero-kicker::before,.phero{animation:none!important}}
+
+/* ===== v8: sapaan, perbaikan sales talk ===== */
+.hero-greet{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:600;margin-bottom:14px;position:relative;z-index:1}
+.hero-greet b{font-weight:800}
+.hero-greet em{font-style:normal;font-size:11px;font-weight:750;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35)}
+.wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.6s ease-in-out 1s 2}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}}
+.col-side>*{flex:none}
+.talk{overflow-wrap:anywhere}
+.c-talk{margin-bottom:6px}
+.col-side{padding-bottom:4px}
+@media(min-width:1100px){.col-side{padding-bottom:110px;scroll-padding-bottom:110px}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
 </style>
 </head>
 <body>
@@ -763,7 +776,7 @@ function setTradeModel(v){state.tradeModel=v;state.tradeGrade='';ensureTradein()
 function setTradeGrade(v){state.tradeGrade=v;ensureTradein();state.promo='';refreshSummary()}
 function renderTabs(){document.getElementById('tabs').innerHTML=['iPhone','iPad','Apple Watch','Mac'].map(t=>`<button class="tab ${state.tab===t?'active':''}" data-hx onclick="setTab('${t}')">${t}</button>`).join('');hxWrap(document.getElementById('tabs'))}
 function render(){ensureSelection();autoQoala();renderTabs();const p=selectedProduct();const q=quote();const groupsNow=groups();const tradeRows=tradeModels();const qopts=eligibleQoala();const promos=selectedPromoOptions();const card=DATA.card_options.find(x=>x.name===state.card);const fin=DATA.bnpl.find(x=>x.name===state.financing);const mac=state.tab==='Mac';const vopts=variantOptions();const vmulti=new Set(vopts.map(x=>x.promo_price)).size>1;let html='';
- html+=`<section class="hero"><div class="hero-kicker">Smart promo calculator</div><div class="hero-title">Simulasi ${esc(state.tab)}</div><div class="hero-sub">Pilih produk, Trade In, proteksi, provider, metode pembayaran, dan promo bank. Nilai promo dihitung dari master Excel.</div><div class="hero-badges"><span class="badge">4 kategori Apple</span><span class="badge">Trade In by Grade</span><span class="badge">Qoala Auto Range</span><span class="badge">Promo Bank by Min/Max</span></div></section>`;
+ html+=`<section class="hero">${greetHtml()}<div class="hero-kicker">Smart promo calculator</div><div class="hero-title">Simulasi ${esc(state.tab)}</div><div class="hero-sub">Pilih produk, Trade In, proteksi, provider, metode pembayaran, dan promo bank. Nilai promo dihitung dari master Excel.</div><div class="hero-badges"><span class="badge">4 kategori Apple</span><span class="badge">Trade In by Grade</span><span class="badge">Qoala Auto Range</span><span class="badge">Promo Bank by Min/Max</span></div></section>`;
  html+='<div class="col-main">';
  html+=`<section class="card c-device"><div class="section-head"><div class="step">1</div><div><div class="section-title">Device</div><div class="section-sub">Model dan spesifikasi mengikuti Price List</div></div></div><div class="grid"><div class="field full"><label class="label">Tipe Device</label><select class="control" onchange="setGroup(this.value)">${options(groupsNow.map(x=>({value:x,label:x})),state.group,'Pilih tipe device…')}</select></div>${isIPad()?`<div class="field"><label class="label">Connectivity</label><select class="control" onchange="setConnectivity(this.value)">${options(connectivityOptions().map(x=>({value:x,label:x})),state.connectivity)}</select></div>`:''}<div class="field${vopts.length>1&&!isIPad()?' full':''}"><label class="label">${mac?'RAM / Storage':'Storage'}</label><select class="control" onchange="setStorage(this.value)">${options(storages().map(x=>({value:x,label:x})),state.storage)}</select></div>${vopts.length>1?`<div class="field full"><label class="label">Varian / Warna <span style="font-weight:500">(${vopts.length} pilihan)</span></label><select class="control" onchange="setVariant(this.value)">${vopts.map(x=>`<option value="${esc(x.article)}" ${p&&x.article===p.article?'selected':''}>${esc(variantLabel(x,vmulti))}</option>`).join('')}</select></div>`:''}<div class="field${vopts.length>1?' full':''}"><label class="label">Harga Promo</label><input class="control" value="${IDR(p?.promo_price||0)}" readonly></div></div><div class="pricebox"><div class="stat"><div class="k">Harga Normal</div><div class="v">${IDR(p?.normal_price||0)}</div></div><div class="stat promo"><div class="k">Harga Promo</div><div class="v">${IDR(p?.promo_price||0)}</div><div class="save">Hemat ${IDR(Math.max(0,(p?.normal_price||0)-(p?.promo_price||0)))}</div></div></div></section>`;
  html+=`<section class="card c-trade"><div class="section-head"><div class="step">2</div><div><div class="section-title">Trade In</div><div class="section-sub">Pilih merk, tipe, lalu grade</div></div></div><div class="grid"><div class="field"><label class="label">Merk HP</label><select class="control" onchange="setTradeBrand(this.value)">${options(tradeBrands().map(x=>({value:x,label:fmtBrand(x)})),state.tradeBrand,'Pilih merk HP…')}</select></div><div class="field"><label class="label">Tipe HP</label><select class="control" onchange="setTradeModel(this.value)" ${state.tradeBrand?'':'disabled'}>${options(tradeModels().map(x=>({value:x.model,label:fmtName(x.model)})),state.tradeModel,'Pilih tipe HP…')}</select></div><div class="field full"><label class="label">Grade & Harga</label><select class="control" onchange="setTradeGrade(this.value)" ${state.tradeModel?'':'disabled'}>${options(tradeGrades(),state.tradeGrade,'Pilih grade…')}</select></div></div><div class="mini-note">Trade In terpilih: <strong>${state.tradeBrand&&state.tradeModel&&state.tradeGrade?esc(`${fmtBrand(state.tradeBrand)} / ${fmtName(state.tradeModel)} / Grade ${state.tradeGrade} — ${IDR(state.tradein)}`):'Belum dipilih'}</strong></div></section>`;
@@ -961,12 +974,18 @@ function secretVer(role){const r=role==='admin'?ACCESS.admin:ACCESS.staff;return
 function sessionValid(){return ses('maptech_logged_in')==='1'&&!!ACCESS&&(ses('maptech_ver')||'')===secretVer(ses('maptech_role')||'staff')}
 function isAdmin(){return !!ACCESS&&ses('maptech_adminver')!==null&&ses('maptech_adminver')===(ACCESS.admin.v||'')}
 function setLoginSession(role,ver){ses('maptech_logged_in','1');ses('maptech_role',role);ses('maptech_ver',ver||'');if(role==='admin')ses('maptech_adminver',ver||'');scheduleAutoLogout();startLiveSync();applyRoleUI()}
-function clearLoginSession(){['maptech_logged_in','maptech_last','maptech_role','maptech_ver','maptech_adminver'].forEach(k=>ses(k,null));if(autoLogoutTimer){clearInterval(autoLogoutTimer);autoLogoutTimer=null}stopLiveSync();applyRoleUI()}
+function clearLoginSession(){['maptech_logged_in','maptech_last','maptech_role','maptech_ver','maptech_adminver','maptech_user','maptech_userrole'].forEach(k=>ses(k,null));if(autoLogoutTimer){clearInterval(autoLogoutTimer);autoLogoutTimer=null}stopLiveSync();applyRoleUI()}
 function applyRoleUI(){const b=$i('adminBadge');if(b)b.textContent=isAdmin()?'Terbuka':'Terkunci';if(currentPage==='admin')renderAdmin()}
 function checkSessionAgainstAccess(){
   if(ses('maptech_logged_in')!=='1'||!ACCESS)return;
   if(!sessionValid()){logoutCalculator('Password telah diubah oleh admin. Silakan login kembali.');return}
   if(ses('maptech_adminver')!==null&&!isAdmin()){ses('maptech_adminver',null);applyRoleUI()}
+}
+const HO_NAMES=['Novi Riyanto','Muhammad Dharma Wangga','Dharma Wangga','Putra Riza Zaliana','Frandy Putra','Nentri Firmadoni'];
+function greetHtml(){
+  const h=new Date().getHours(),part=h>=4&&h<11?'pagi':h<15&&h>=11?'siang':h>=15&&h<18?'sore':'malam';
+  const n=ses('maptech_user')||'',r=ses('maptech_userrole')||'';
+  return `<div class="hero-greet"><span>Hello, Selamat ${part}${n?' <b>'+esc(n)+'</b>':''}</span> <span class="wave" aria-hidden="true">👋</span>${r?`<em>${esc(r)}</em>`:''}</div>`;
 }
 let STAFF=null;
 const normName=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -989,12 +1008,13 @@ async function doLogin(){
   err.textContent='Memeriksa…';
   try{
     if(!ACCESS)await loadAccess();
-    let role=null,who='';
+    let role=null,who='',isHo=false;
     const nm=(($i('loginName')||{}).value||'').trim();
     if(nm){const m=await verifyStaffNik(nm,val);if(m){role='staff';who=m}}
+    if(!role&&nm){const ho=HO_NAMES.find(x=>normName(x)===normName(nm));if(ho&&await verifyPw(val,ACCESS.staff)){role='staff';who=ho;isHo=true}}
     if(!role){if(await verifyPw(val,ACCESS.staff))role='staff';else if(await verifyPw(val,ACCESS.admin))role='admin'}
     if(!role){await sleep(450);err.textContent='Nama atau NIK salah.';return}
-    setLoginSession(role,secretVer(role));$i('loginOverlay').style.display='none';err.textContent='';$i('loginPassword').value='';if($i('loginName'))$i('loginName').value='';showPage('home');if(who)toast('Halo, '+who+'!',3200);
+    ses('maptech_user',who);ses('maptech_userrole',isHo?'Trainer HO':'');setLoginSession(role,secretVer(role));$i('loginOverlay').style.display='none';err.textContent='';$i('loginPassword').value='';if($i('loginName'))$i('loginName').value='';showPage('home');if(DATA)render();
   }catch(e){err.textContent=e.message||'Gagal memeriksa password.'}
 }
 function enforceLogin(){

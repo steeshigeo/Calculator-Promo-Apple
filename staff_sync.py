@@ -8,7 +8,7 @@ import csv, hashlib, io, json, os, re, secrets, sys, urllib.request
 from datetime import datetime, timezone
 
 SHEET_ID = os.environ.get("STAFF_SHEET_ID", "1_lvhYAt2RozrhqMWCzFVvm8bCPm4yunnYcie4nM55U4")
-GID = os.environ.get("STAFF_GID", "")
+GID = os.environ.get("STAFF_GID", "0")   # gid=0 = tab Recap
 OUT = os.environ.get("STAFF_JSON", "staff.json")
 ITER = 150000
 

@@ -38,11 +38,17 @@ jobs:
         run: |
           python sync_onedrive.py
 
+      - name: Sync Staff (Nama + NIK)
+        continue-on-error: true   # kegagalan sheet staff tidak boleh menggagalkan sync harga
+        run: |
+          python staff_sync.py
+
       - name: Commit and Push Updated Data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data.json
+          if [ -f staff.json ]; then git add staff.json; fi
           if git diff --staged --quiet; then
             echo "Tidak ada perubahan data."
           else

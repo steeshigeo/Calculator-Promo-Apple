@@ -3,7 +3,7 @@
 Sync master data Kalkulator Promo Apple  ->  data.json
 
 Alur (sama dengan Dashtp3staff):
-    file master (.xlsx)  --download-->  parsing 6 sheet  -->  data.json  -->  index.html
+    file master (.xlsx)  --download-->  parsing sheet  -->  data.json  -->  index.html
 
 Sumber file diambil dari environment variable ONEDRIVE_URL (diisi dari GitHub Secret
 ONEDRIVE_DIRECT_URL). Link yang didukung:
@@ -14,13 +14,6 @@ ONEDRIVE_DIRECT_URL). Link yang didukung:
 
 Pemakaian lokal (tanpa download):
     python sync_onedrive.py --file "Calculator Promo.xlsx"
-
-Port dari Code.gs (Apps Script) dengan perbaikan:
-    - header sheet dibaca tanpa peduli huruf besar/kecil & spasi ganda ("Promotion   Price")
-    - baris judul model = kolom A terisi, kolom B & C kosong (tahan sel nyasar)
-    - label RAM/Storage Mac (16G/512GB, 24GB/1T, 16GB/256-IND, dst.)
-    - daftar bank + tenor kartu kredit dibaca dari tab BANK (bank_name, tenor_bulan, status_aktif 1/0, edc_type, minimum_transaksi); format kolom lama masih didukung; CARD_MATRIX hanya cadangan
-    - tiap promo diberi end_date (dibaca dari kolom Periode) supaya promo lewat tidak ditawarkan
 """
 import argparse
 import base64
@@ -46,12 +39,13 @@ SHEET_NAMES = {
     "bnpl": "BNPL",
     "provider": "Provider",
     "qoala": "Qoala Protection",
-    "trade": "Trade in",
-    "bank": "BANK",  # opsional: daftar bank + tenor kartu kredit (kolom A = bank, kolom C-G = tenor)
+    "trade": "BBTI",
+    "trade_accy": "BBTI Accy",  # opsional: trade-in non-smartphone dengan kolom Category di kolom H
+    "bank": "BANK",             # opsional: daftar bank + tenor kartu kredit
 }
 REQUIRED_SHEETS = ("price", "promo", "bnpl", "provider", "qoala", "trade")
 
-# Tenor cicilan 0% kartu kredit (tidak ada di sheet -> dikelola di sini).
+# Tenor cicilan 0% kartu kredit (cadangan bila tab BANK tidak ada).
 CARD_MATRIX = [
     ("BCA", [3, 6, 12, 18, 24]),
     ("BRI", [3, 6, 12, 18, 24]),
@@ -72,7 +66,6 @@ CARD_MATRIX = [
 ]
 DEFAULT_NEW_CARD_TENORS = [3, 6, 12]
 
-# Promo yang namanya memuat kata-kata ini diabaikan (tidak masuk data.json / deteksi promo bank).
 IGNORE_PROMO_KEYWORDS = ("samsung",)
 
 
@@ -84,7 +77,7 @@ class SheetError(Exception):
 def text(v):
     if v is None:
         return ""
-    if isinstance(v, float) and v.is_integer():  # sel angka (mis. model "5") jangan jadi "5.0"
+    if isinstance(v, float) and v.is_integer():
         return str(int(v))
     return str(v).strip()
 
@@ -102,7 +95,6 @@ def cell(row, i):
 
 
 def num(v):
-    """Angka dari sel. Nilai numerik dipakai apa adanya; teks dibaca format US/Indonesia."""
     if v is None or v == "" or isinstance(v, bool):
         return 0
     if isinstance(v, (int, float)):
@@ -111,9 +103,9 @@ def num(v):
         s = re.sub(r"[^0-9.,\-]", "", str(v))
         if not s or s == "-":
             return 0
-        if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", s):  # 16.999.000 / 16.999.000,50
+        if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", s):
             s = s.replace(".", "").replace(",", ".")
-        else:  # 16,999,000 / 16,999,000.50
+        else:
             s = s.replace(",", "")
         try:
             n = float(s)
@@ -121,12 +113,11 @@ def num(v):
             return 0
     if n != n or n in (float("inf"), float("-inf")):
         return 0
-    n = round(n, 4)  # buang noise floating point (599400.0000000001)
+    n = round(n, 4)
     return int(n) if float(n).is_integer() else n
 
 
 def normalize_bank(s):
-    """Sama persis dengan normalizeBank() di index.html."""
     s = text(s).lower()
     s = re.sub(r"bank\s*", "", s)
     s = re.sub(r"\s+cc$", "", s)
@@ -135,7 +126,6 @@ def normalize_bank(s):
 
 
 def find_sheet(sheets, name):
-    """Cari sheet tanpa peduli huruf besar/kecil & spasi."""
     want = name.strip().lower()
     for k, v in sheets.items():
         if k.strip().lower() == want:
@@ -158,7 +148,6 @@ def add_download(u):
 
 
 def candidate_urls(url):
-    """Daftar alamat unduh yang dicoba berurutan untuk satu link master."""
     u = url.strip()
     m = re.match(r"https://docs\.google\.com/spreadsheets/d/([\w-]+)", u)
     if m:
@@ -187,7 +176,6 @@ def sharing_hint(host):
 
 
 def download(url):
-    """Unduh file master. Mencoba beberapa bentuk link; bila semua gagal, beri diagnosis (tanpa membocorkan URL)."""
     s = requests.Session()
     s.headers.update(UA)
     queue = candidate_urls(url)
@@ -210,7 +198,6 @@ def download(url):
         if landed != host_of(target):
             note += f", dialihkan ke {landed}"
         tried.append(note)
-        # Link pendek 1drv.ms bisa mengarah ke SharePoint (akun kantor): coba alamat tujuan akhirnya.
         if first_host == "1drv.ms" and not resolved:
             resolved = True
             try:
@@ -236,7 +223,6 @@ def read_sheets(raw):
             vals = []
             for c in row:
                 v = c.value
-                # Di tab BANK sel berformat persen (mis. 0%) dibaca sebagai teks "0%", bukan angka 0 (= tidak tersedia).
                 if is_bank and isinstance(v, (int, float)) and not isinstance(v, bool) and "%" in (c.number_format or ""):
                     v = f"{v * 100:g}%"
                 vals.append(v)
@@ -248,7 +234,6 @@ def read_sheets(raw):
 # --------------------------------------------------------------------------- parsers
 def extract_memory_label(description):
     s = norm_ws(description)
-    # Mac: spesifikasi dipisah "/" ; RAM & storage ada di dua token berurutan.
     if "/" in s:
         parts = [p.strip() for p in re.sub(r"-IND$", "", s.upper()).split("/")]
         for i in range(len(parts) - 2, -1, -1):
@@ -262,7 +247,7 @@ def extract_memory_label(description):
                     unit = "GB" if n >= 64 else "TB"
                 return f"{ram.group(1)}GB / {n}{unit}"
         if not re.search(r"\d+\s*(GB|TB)", s, re.I):
-            return s  # tanpa RAM/storage (mis. Studio Display): pakai deskripsi penuh
+            return s
     m = re.search(r"(\d+\s*GB)\s*[/%x×]\s*(\d+\s*(?:GB|TB))", s, re.I)
     if m:
         return re.sub(r"\s+", "", m.group(1)) + " / " + re.sub(r"\s+", "", m.group(2))
@@ -306,7 +291,7 @@ def parse_price_list(rows):
     current = ""
     for row in rows[hi + 1:]:
         a, b, c = text(cell(row, ia)), text(cell(row, ib)), text(cell(row, ic))
-        if a and not b and not c:  # baris judul model
+        if a and not b and not c:
             current = a
             continue
         if not (a and b and c) or not re.match(r"^Apple Device - ", c, re.I):
@@ -329,7 +314,6 @@ def parse_price_list(rows):
 
 
 def parse_catalog(rows):
-    """Sheet Provider & Qoala Protection."""
     if not rows:
         return []
     hi = 0
@@ -401,6 +385,7 @@ def parse_bnpl(rows):
 
 
 def parse_trade_in(rows):
+    """Sheet BBTI (semua kategori = Smartphone, grade S/A/B/C/D)."""
     if len(rows) < 3:
         return []
     hi = None
@@ -410,7 +395,7 @@ def parse_trade_in(rows):
             hi = r
             break
     if hi is None:
-        raise SheetError("Header sheet 'Trade in' tidak ditemukan (butuh kolom BRAND dan MODEL NAME).")
+        raise SheetError("Header sheet 'BBTI' tidak ditemukan (butuh kolom BRAND dan MODEL NAME).")
     h = [hdr(v) for v in rows[hi]]
     ibrand, imodel = h.index("brand"), h.index("model name")
     gcols = {g: h.index("grade " + g.lower()) for g in "SABCD" if ("grade " + g.lower()) in h}
@@ -421,7 +406,36 @@ def parse_trade_in(rows):
             continue
         grades = {g: num(cell(row, i)) for g, i in gcols.items() if cell(row, i) not in (None, "")}
         if grades:
-            out.append({"brand": brand, "model": model, "grades": grades})
+            out.append({"category": "Smartphone", "brand": brand, "model": model, "grades": grades})
+    return out
+
+
+def parse_trade_in_accy(rows):
+    """Sheet BBTI Accy (kategori dari kolom H 'Category', grade BLUE/GREEN/YELLOW/RED)."""
+    if not rows or len(rows) < 2:
+        return []
+    hi = None
+    for r in range(min(5, len(rows))):
+        h = [hdr(v) for v in rows[r]]
+        if "brand" in h and "model name" in h:
+            hi = r
+            break
+    if hi is None:
+        raise SheetError("Header sheet 'BBTI Accy' tidak ditemukan (butuh kolom BRAND dan MODEL NAME).")
+    h = [hdr(v) for v in rows[hi]]
+    ibrand, imodel = h.index("brand"), h.index("model name")
+    icat = h.index("category") if "category" in h else 7  # fallback ke kolom H
+    color_names = ("Blue", "Green", "Yellow", "Red")
+    gcols = {g: h.index(g.lower()) for g in color_names if g.lower() in h}
+    out = []
+    for row in rows[hi + 1:]:
+        brand, model = text(cell(row, ibrand)), text(cell(row, imodel))
+        if not brand or not model:
+            continue
+        cat = norm_ws(cell(row, icat)) or "Lainnya"
+        grades = {g: num(cell(row, i)) for g, i in gcols.items() if cell(row, i) not in (None, "")}
+        if grades:
+            out.append({"category": cat, "brand": brand, "model": model, "grades": grades})
     return out
 
 
@@ -434,7 +448,6 @@ MONTHS = {
 
 
 def period_end(period, today):
-    """Tanggal berakhir dari teks Periode (mis. '24 April - 13 September', 'Hingga 31 Desember'). None bila tidak terbaca."""
     words = [w for w in re.findall(r"[a-z]+", text(period).lower()) if w in MONTHS]
     if not words:
         return None
@@ -442,7 +455,7 @@ def period_end(period, today):
     days = re.findall(r"(\d{1,2})\s*([a-z]+)", text(period).lower())
     days = [(int(d), MONTHS[w]) for d, w in days if w in MONTHS]
     year = today.year
-    if start_m > end_m and today.month >= start_m:  # melintasi pergantian tahun (Des -> Jan)
+    if start_m > end_m and today.month >= start_m:
         year += 1
     if days:
         day, month = days[-1]
@@ -459,7 +472,6 @@ WAIVE_RE = re.compile(r"waive|free\s*cicilan|gratis\s*cicilan|free\s*installment
 
 
 def waive_count(scheme):
-    """Jumlah cicilan gratis dari teks scheme, mis. 'Free Waive 2x' -> 2 (default 1)."""
     m = re.search(r"(\d+)\s*(x|kali|bulan)?", text(scheme), re.I)
     return int(m.group(1)) if m else 1
 
@@ -524,7 +536,7 @@ def parse_promos(rows, today, warnings=None):
             "end_date": end.isoformat() if end else None,
         }
         if WAIVE_RE.search(scheme):
-            rec["waive"] = waive_count(scheme)  # jumlah cicilan gratis (tidak memotong harga)
+            rec["waive"] = waive_count(scheme)
         out.append(rec)
     if unknown and warnings is not None:
         warnings.append(f"Scheme promo tidak dikenali (ditampilkan tanpa potongan): {sorted(unknown)}. Gunakan 'Direct Discount', 'CB by Billing', atau 'Free Waive Nx'.")
@@ -537,11 +549,6 @@ _PURE_TENOR = re.compile(r"(\d{1,2})\s*(x|bln|bulan|months?|mo|kali)?")
 
 
 def bank_tenor(head, v):
-    """Tenor (bulan) yang diwakili sel kolom C-G tab BANK; 0 bila tidak tersedia.
-
-    - Header angka ("3", "12 bulan"): sel berisi tanda apa pun (centang, Y, 0%, 1) = tenor itu tersedia; kosong / "-" / 0 = tidak.
-    - Header bukan angka ("Tenor 1"): angka di dalam sel (3, 6, 12 ...) adalah tenornya.
-    """
     if v is None or v == "":
         return 0
     s = text(v).lower()
@@ -575,7 +582,6 @@ def _bk(v):
 
 
 def find_bank_long_header(rows):
-    """Format baru tab BANK: edc_type | bank_name | tenor_bulan | status_aktif | minimum_transaksi (satu baris per bank + tenor)."""
     for r in range(min(8, len(rows))):
         h = [_bk(v) for v in rows[r]]
         cols = {}
@@ -640,8 +646,6 @@ def parse_bank_long(rows, hi, cols):
 
 
 def parse_bank(rows):
-    """Tab BANK. Format baru (panjang): bank_name, tenor_bulan, status_aktif (1 = aktif, 0 = tidak), edc_type, minimum_transaksi.
-    Format lama (lebar): kolom A = bank, kolom C-G = tenor."""
     if not rows:
         return []
     hi, cols = find_bank_long_header(rows)
@@ -680,7 +684,6 @@ def promo_bank_key(name):
 
 
 def build_banks(rows, promos, warnings):
-    """card_options (kartu kredit + tenor) dan debit_options dari tab BANK; fallback ke CARD_MATRIX bila tab tidak ada."""
     if rows is None:
         warnings.append("Tab 'BANK' tidak ditemukan -> memakai daftar bank bawaan (CARD_MATRIX). Tambahkan tab BANK agar daftar bank & tenor mengikuti sheet.")
         banks, source = [{"name": n, "tenors": list(t)} for n, t in CARD_MATRIX], "fallback"
@@ -706,7 +709,6 @@ def build_banks(rows, promos, warnings):
 
 # --------------------------------------------------------------------------- build
 def find_label_collisions(catalog):
-    """Varian yang harganya beda tapi label RAM/Storage sama -> hanya satu yang bisa dipilih di kalkulator."""
     out = []
     for tab, items in catalog.items():
         seen = {}
@@ -736,19 +738,26 @@ def build(sheets, today, source_name, warnings):
     if ignored:
         warnings.append(f"{ignored} promo diabaikan karena nama promo memuat kata {IGNORE_PROMO_KEYWORDS}.")
     banks, debit, bank_source = build_banks(get("bank"), promos, warnings)
+
+    trade_in = parse_trade_in(get("trade"))
+    trade_accy_rows = get("trade_accy")
+    if trade_accy_rows is not None:
+        trade_in.extend(parse_trade_in_accy(trade_accy_rows))
+    else:
+        warnings.append("Sheet 'BBTI Accy' tidak ditemukan -> hanya data 'BBTI' (Smartphone) yang dimuat.")
+
     data = {
         "source_file": source_name,
         "catalog": catalog,
         "bnpl": parse_bnpl(get("bnpl")),
         "providers": parse_catalog(get("provider")),
         "qoala": parse_qoala(get("qoala")),
-        "trade_in": parse_trade_in(get("trade")),
+        "trade_in": trade_in,
         "card_options": banks,
         "debit_options": debit,
         "bank_source": bank_source,
         "promos": promos,
     }
-    # Pengaman: jangan publish data kosong/rusak.
     for tab, items in catalog.items():
         if not items:
             raise SheetError(f"Katalog '{tab}' kosong setelah parsing. Cek kolom Category di sheet Price List.")
@@ -791,7 +800,6 @@ def catalog_index(data):
 
 
 def diff_report(old, new, limit=40):
-    """Daftar perubahan harga produk antara data.json lama dan hasil sync ini."""
     a, b = catalog_index(old), catalog_index(new)
     changed, added = [], []
     for k, p in b.items():

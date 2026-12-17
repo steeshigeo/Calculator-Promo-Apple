@@ -416,7 +416,6 @@ details.dt .dc li{margin:3px 0}
 .sidebar::-webkit-scrollbar{display:none}
 .sidebar .sb-scroll{flex:none;overflow:visible;margin:0;padding:0}
 .sidebar .sb-foot{flex:none;margin-top:auto;padding-top:18px}
-/* sidebar: jarak judul (Kalkulator Promo Apple / Trainer MAPTECH) ke label MENU dipersempit agar bagian bawah Credits tidak terpotong */
 .sidebar .sb-head{padding-bottom:2px}
 .sidebar .sb-scroll>.sb-label:first-child{padding-top:4px}
 .pitem .sch.waive{background:rgba(88,86,214,.16);color:#6256d6}
@@ -604,7 +603,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   <details class="dt"><summary><span class="nn">3</span>Qoala Protection</summary><div class="dc"><p>Daftar tier otomatis dibatasi sesuai <b>range harga device</b>, sehingga hanya tier yang cocok yang tampil. Pilih tier dan tenor proteksi; biayanya ditambahkan ke total.</p></div></details>
   <details class="dt"><summary><span class="nn">4</span>Provider</summary><div class="dc"><p>Pilih <b>brand</b> provider, lalu <b>Paket</b>. Harga paket ditambahkan ke total bayar. Lewati bila customer tidak mengambil paket provider.</p></div></details>
   <details class="dt"><summary><span class="nn">5</span>Metode Pembayaran</summary><div class="dc"><p>Pilih salah satu dari tiga metode:</p><ul><li><b>Financing</b>: pilih penyedia, <b>Tenor</b>, <b>DP</b>, dan <b>Biaya Admin</b>. Cicilan dihitung dari harga device dikurangi trade in dan DP, dibagi tenor.</li><li><b>Kartu Kredit</b>: pilih bank, lalu tenor cicilan 0%. Bank dan tenor yang tampil hanya yang berstatus aktif (<b>status_aktif = 1</b>) di tab <b>BANK</b>. Setelah bank dan tenor dipilih muncul petunjuk <b>Gesek di EDC</b> (sesuai kolom <b>edc_type</b>) dan, bila ada, minimum transaksi.</li><li><b>Kartu Debit</b>: pilih bank. Kartu debit <b>dibayar penuh langsung</b>, tanpa pembagian cicilan, sehingga yang tampil adalah total bayar. Petunjuk <b>Gesek di EDC</b> juga ditampilkan untuk bank tersebut.</li></ul></div></details>
-  <details class="dt"><summary><span class="nn">6</span>Promo</summary><div class="dc"><p>Aktif setelah memilih <b>Kartu Kredit</b> atau <b>Kartu Debit</b>. Daftar hanya memuat promo bank yang <b>sesuai kartu terpilih</b>, yang <b>Purchase Amount</b>-nya (harga device promo) ada di antara batas minimal dan maksimal promo, dan yang periodenya belum berakhir. Data promo selalu mengikuti tab <b>Promo Berjalan</b>.</p><p>Tiap promo ditampilkan sebagai: <b>promo • bank • scheme • nominal diskon/cashback • periode</b>. Ketuk satu promo untuk memilihnya.</p><ul><li><b>Direct Discount</b>: langsung memotong harga device. Rinciannya terlihat di Rincian Simulasi (potongan dan harga device setelah promo bank), dan cicilan ikut turun.</li><li><b>CB by Billing</b>: tetap dirinci di simulasi tetapi <b>tidak memotong</b> pembayaran. Cashback diberikan bank kepada customer <b>minimal 3 bulan setelah periode promo berakhir</b>.</li><li><b>Free Waive 1x / 2x</b>: gratis cicilan. Harga <b>tidak dipotong</b>, tetapi N cicilan dari tenor digratiskan, sehingga customer hanya membayar (tenor − N) cicilan. Hanya berlaku untuk Kartu Kredit.</li></ul><div class="tip"><b>Catatan:</b> Financing tidak menampilkan promo bank. Promo Samsung sengaja tidak dihitung di kalkulator ini.</div></div></details>
+  <details class="dt"><summary><span class="nn">6</span>Promo</summary><div class="dc"><p>Aktif setelah memilih <b>Kartu Kredit</b> atau <b>Kartu Debit</b>. Daftar hanya memuat promo bank yang <b>sesuai kartu terpilih</b>, <b>sesuai kategori device</b>, yang <b>Purchase Amount</b>-nya (harga device promo) ada di antara batas minimal dan maksimal promo, dan yang periodenya belum berakhir. Data promo selalu mengikuti tab <b>Promo Berjalan</b>.</p><p>Tiap promo ditampilkan sebagai: <b>promo • bank • scheme • nominal diskon/cashback • periode</b>. Ketuk satu promo untuk memilihnya.</p><ul><li><b>Direct Discount</b>: langsung memotong harga device. Rinciannya terlihat di Rincian Simulasi (potongan dan harga device setelah promo bank), dan cicilan ikut turun.</li><li><b>CB by Billing</b>: tetap dirinci di simulasi tetapi <b>tidak memotong</b> pembayaran. Cashback diberikan bank kepada customer <b>minimal 3 bulan setelah periode promo berakhir</b>.</li><li><b>Free Waive 1x / 2x</b>: gratis cicilan. Harga <b>tidak dipotong</b>, tetapi N cicilan dari tenor digratiskan, sehingga customer hanya membayar (tenor − N) cicilan. Hanya berlaku untuk Kartu Kredit.</li></ul><div class="tip"><b>Catatan:</b> Financing tidak menampilkan promo bank. Promo Samsung sengaja tidak dihitung di kalkulator ini.</div></div></details>
   <details class="dt"><summary><span class="nn">7</span>Rincian Simulasi &amp; Sales Talk</summary><div class="dc"><p>Rincian Simulasi (kolom kanan di desktop, kartu biru di ponsel) merangkum seluruh komponen. <b>Saran Sales Talk</b> tersusun otomatis dari pilihan Anda.</p><ul><li><b>COPY SALES TALK</b>: menyalin teks sales talk.</li><li><b>BAGIKAN</b>: membuka menu bagikan berisi ringkasan lengkap (device, harga, trade in, metode, promo, total).</li></ul></div></details>
  </div>
  <div class="h2"><i></i>Membaca Rincian Simulasi</div>
@@ -632,7 +631,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
  <div class="h2"><i></i>Pertanyaan umum</div>
  <div>
   <details class="dt"><summary>Harga atau promo belum berubah setelah file master diedit</summary><div class="dc"><p>Tap <b>Run</b>, tunggu hitung mundur selesai, lalu tap <b>Refresh</b>. Bila masih sama, tunggu ±1 menit dan Refresh lagi. Pastikan file master sudah tersimpan.</p></div></details>
-  <details class="dt"><summary>Promo bank tidak muncul</summary><div class="dc"><ul><li>Pilih metode <b>Kartu Kredit</b> atau <b>Kartu Debit</b> lalu pilih banknya.</li><li>Cek <b>Purchase Amount</b> berada di antara batas minimal dan maksimal promo.</li><li>Periode promo mungkin sudah berakhir (otomatis disembunyikan).</li><li>Promo kartu debit hanya tampil untuk Kartu Debit, dan sebaliknya.</li></ul></div></details>
+  <details class="dt"><summary>Promo bank tidak muncul</summary><div class="dc"><ul><li>Pilih metode <b>Kartu Kredit</b> atau <b>Kartu Debit</b> lalu pilih banknya.</li><li>Cek <b>Purchase Amount</b> berada di antara batas minimal dan maksimal promo.</li><li>Promo hanya tampil di tab device yang sesuai (mis. promo Apple Watch hanya di tab Apple Watch).</li><li>Periode promo mungkin sudah berakhir (otomatis disembunyikan).</li><li>Promo kartu debit hanya tampil untuk Kartu Debit, dan sebaliknya.</li></ul></div></details>
   <details class="dt"><summary>Kartu harus digesek di EDC mana?</summary><div class="dc"><p>Pilih bank dan tenor di langkah 5. Kotak <b>Gesek di EDC</b> menunjukkan EDC yang harus dipakai (acuan kolom <b>edc_type</b> di tab BANK). Daftar lengkap per bank ada di bagian <b>Referensi EDC per bank</b> di halaman ini. Bila dua EDC ditampilkan, pilih salah satu.</p></div></details>
   <details class="dt"><summary>Kenapa tiba-tiba keluar (logout)?</summary><div class="dc"><p>Sesi staff otomatis berakhir bila tidak ada aktivitas selama 15 menit. Login kembali dengan password staff.</p></div></details>
   <details class="dt"><summary>Tombol Run meminta password</summary><div class="dc"><p>Run hanya boleh dijalankan admin, jadi setiap tap Run meminta password admin.</p></div></details>
@@ -876,9 +875,7 @@ function toggleTheme(){setThemeMode(resolveTheme()==='dark'?'light':'dark')}
   if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');const on=()=>{if(themeMode==='auto')renderTheme()};if(mq.addEventListener)mq.addEventListener('change',on);else if(mq.addListener)mq.addListener(on)}
 })();
 
-/* ===== Getaran (haptic) =====
-   Android: Vibration API. iOS: Apple menambal pemicu via script di iOS 26.5, jadi switch asli
-   <input type="checkbox" switch> dipasang transparan DI ATAS tombol agar jari menyentuhnya langsung. */
+/* ===== Getaran (haptic) ===== */
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_SAFARI=IS_IOS||/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 let hapticOn=true;try{hapticOn=localStorage.getItem('maptech_haptic')!=='0'}catch(e){}
@@ -1238,10 +1235,48 @@ function isDebitPromo(x){return /debit/i.test(x.bank||'')}
 function bankKey(s){return normalizeBank(String(s||'').replace(/debit/ig,''))}
 function creditBanks(){return arr(DATA.card_options).filter(x=>arr(x.tenors).length)}
 function debitBanks(){return arr(DATA.debit_options&&DATA.debit_options.length?DATA.debit_options:DATA.card_options)}
+function promoMatchesDevice(x){
+  const text=`${String(x.promo||'')} ${String(x.category||'')} ${String(x.device||'')}`.toLowerCase();
+  const hits=[];
+  if(/\biphone\b/.test(text))hits.push('iPhone');
+  if(/\bipad\b/.test(text))hits.push('iPad');
+  if(/\b(apple\s*watch|iwatch|watch)\b/.test(text))hits.push('Apple Watch');
+  if(/\b(macbook|imac|mac\s*mini|mac\s*studio|mac\s*pro|mac)\b/.test(text))hits.push('Mac');
+  if(hits.length>0&&!hits.includes(state.tab))return false;
+  return true;
+}
 function selectedPromoOptions(){
   if(!['card','debit'].includes(state.payment)||!state.card)return [];
-  const base=Number(quoteBase().promoBase||0),debit=state.payment==='debit',k=bankKey(state.card);
-  return arr(DATA.promos).filter(x=>bankKey(x.bank)===k&&isDebitPromo(x)===debit&&!(debit&&schemeKind(x.scheme)==='waive')&&base>=Number(x.min||0)&&base<=(Number(x.max)||1e15)&&promoActive(x)).map(x=>({...x,key:`${x.promo}|${x.bank}|${x.period}|${x.scheme}|${x.min}|${x.max}|${x.discount}`}));
+  const base=Number(quoteBase().promoBase||0);
+  const debit=state.payment==='debit';
+  const k=bankKey(state.card);
+  const unique=new Map();
+  arr(DATA.promos).forEach(x=>{
+    if(bankKey(x.bank)!==k)return;
+    if(isDebitPromo(x)!==debit)return;
+    if(debit&&schemeKind(x.scheme)==='waive')return;
+    const min=Number(x.min||0);
+    const max=Number(x.max)||1e15;
+    if(base<min||base>max)return;
+    if(!promoActive(x))return;
+    if(!promoMatchesDevice(x))return;
+    const kind=schemeKind(x.scheme);
+    const amtKey=kind==='waive'?`waive:${waiveCount(x)}`:`disc:${Number(x.discount||0)}`;
+    const dedupeKey=[
+      String(x.promo||'').trim().toLowerCase().replace(/\s+/g,' '),
+      bankKey(x.bank),
+      String(x.scheme||'').trim().toLowerCase().replace(/\s+/g,' '),
+      amtKey,
+      String(x.period||'').trim().toLowerCase().replace(/\s+/g,' ')
+    ].join('|');
+    if(!unique.has(dedupeKey)){
+      unique.set(dedupeKey,{
+        ...x,
+        key:`${x.promo}|${x.bank}|${x.period}|${x.scheme}|${x.min}|${x.max}|${x.discount}`
+      });
+    }
+  });
+  return [...unique.values()];
 }
 function quote(pk){
   const pkey=pk===undefined?state.promo:pk;
@@ -1306,8 +1341,8 @@ function promoStepHtml(q,promos){
   let body;
   if(state.payment==='financing')body='<div class="mini-note">Promo bank aktif setelah memilih Kartu Kredit atau Kartu Debit. Financing tidak menampilkan promo bank.</div>';
   else if(!state.card)body=`<div class="mini-note">Pilih ${state.payment==='debit'?'bank kartu debit':'kartu kredit'} di langkah 5 untuk melihat promo bank yang sesuai.</div>`;
-  else body=`<div class="grid"><div class="field full"><label class="label">Purchase Amount (harga device promo)</label><input class="control" value="${IDR(q.promoBase||0)}" readonly></div></div>`+(promos.length?`<div class="plist" role="radiogroup" aria-label="Promo bank"><button type="button" class="pitem none ${q.promo?'':'sel'}" role="radio" aria-checked="${q.promo?'false':'true'}" onclick="setPromoIdx(-1)"><span class="rad"></span><span class="ptxt"><span class="pl"><b>Tidak pakai promo bank</b></span></span></button>${promos.map((x,i)=>promoItemHtml(x,i,!!(q.promo&&q.promo.key===x.key),qn)).join('')}</div>`:`<div class="mini-note">Tidak ada promo ${esc(state.card)} yang aktif untuk Purchase Amount ${IDR(q.promoBase||0)} saat ini.</div>`)+`<div id="promoDetail">${promoDetailHtml(q)}</div>`;
-  return `<section class="card c-promo"><div class="section-head"><div class="step">6</div><div><div class="section-title">PROMO</div><div class="section-sub">Hanya promo bank yang sesuai kartu terpilih dan range Purchase Amount (min–max)</div></div></div>${body}</section>`;
+  else body=`<div class="grid"><div class="field full"><label class="label">Purchase Amount (harga device promo)</label><input class="control" value="${IDR(q.promoBase||0)}" readonly></div></div>`+(promos.length?`<div class="plist" role="radiogroup" aria-label="Promo bank"><button type="button" class="pitem none ${q.promo?'':'sel'}" role="radio" aria-checked="${q.promo?'false':'true'}" onclick="setPromoIdx(-1)"><span class="rad"></span><span class="ptxt"><span class="pl"><b>Tidak pakai promo bank</b></span></span></button>${promos.map((x,i)=>promoItemHtml(x,i,!!(q.promo&&q.promo.key===x.key),qn)).join('')}</div>`:`<div class="mini-note">Tidak ada promo ${esc(state.card)} untuk ${esc(state.tab)} yang aktif pada Purchase Amount ${IDR(q.promoBase||0)} saat ini.</div>`)+`<div id="promoDetail">${promoDetailHtml(q)}</div>`;
+  return `<section class="card c-promo"><div class="section-head"><div class="step">6</div><div><div class="section-title">PROMO</div><div class="section-sub">Hanya promo bank yang sesuai kartu terpilih, device, dan range Purchase Amount (min–max)</div></div></div>${body}</section>`;
 }
 function summaryHtml(q){
   if(!q.p)return '<div class="empty">Pilih device terlebih dahulu.</div>';

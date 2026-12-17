@@ -510,6 +510,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .col-side{padding-bottom:4px}
 @media(min-width:1100px){.col-side{padding-bottom:110px;scroll-padding-bottom:110px}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
+
+/* ===== Sugesti nama staff (login) ===== */
+.name-wrap{position:relative}
+.name-suggest{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:220;max-height:220px;overflow-y:auto;border-radius:18px;padding:6px;background:var(--glass-2);-webkit-backdrop-filter:blur(28px) saturate(175%);backdrop-filter:blur(28px) saturate(175%);border:1px solid var(--rim);box-shadow:var(--shadow),var(--inset)}
+.name-suggest.show{display:block}
+.name-suggest button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500}
+.name-suggest button:hover,.name-suggest button.on{background:var(--soft);color:var(--accent-ink)}
+.name-suggest mark{background:transparent;color:var(--accent);font-weight:800}
 </style>
 </head>
 <body>
@@ -517,7 +525,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   <div class="login-card">
     <div class="login-brand"><div class="login-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></div><div><div class="login-title">Kalkulator Promo Apple</div><div class="login-sub">Akses staff</div></div></div>
     <label class="login-label" for="loginName">Nama staff</label>
-    <input id="loginName" class="login-input" type="text" placeholder="Nama sesuai data staff" autocomplete="username" autocapitalize="words" onkeydown="if(event.key==='Enter')$i('loginPassword').focus()">
+    <div class="name-wrap">
+      <input id="loginName" class="login-input" type="text" placeholder="Nama sesuai data staff" autocomplete="off" autocapitalize="words" onkeydown="if(event.key==='Enter'&&!window.__nameSuggestOpen)$i('loginPassword').focus()">
+      <div class="name-suggest" id="nameSuggest" role="listbox" aria-label="Sugesti nama staff"></div>
+    </div>
     <label class="login-label" for="loginPassword">NIK</label>
     <input id="loginPassword" class="login-input" type="password" placeholder="Masukkan NIK" inputmode="text" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="login-btn" onclick="doLogin()">MASUK</button>
@@ -1352,6 +1363,98 @@ function renderEdcRef(){
 
 initApp();
 
+</script>
+<script>
+(function(){
+  const inp=document.getElementById('loginName');
+  const box=document.getElementById('nameSuggest');
+  if(!inp||!box)return;
+  let allNames=[],matches=[],active=-1,loaded=false;
+  window.__nameSuggestOpen=false;
+
+  async function ensureNames(){
+    if(loaded&&allNames.length)return;
+    const S=typeof loadStaff==='function'?await loadStaff():null;
+    const seen=new Set(),out=[];
+    const add=n=>{const k=normName(n);if(k&&!seen.has(k)){seen.add(k);out.push(String(n).trim())}};
+    if(S&&Array.isArray(S.list))S.list.forEach(x=>add(x.n));
+    if(Array.isArray(HO_NAMES))HO_NAMES.forEach(add);
+    out.sort((a,b)=>a.localeCompare(b));
+    allNames=out;
+    loaded=!!(S&&Array.isArray(S.list));
+  }
+
+  function close(){
+    box.classList.remove('show');
+    box.innerHTML='';
+    matches=[];
+    active=-1;
+    window.__nameSuggestOpen=false;
+  }
+
+  function highlight(name,q){
+    const idx=name.toLowerCase().indexOf(q.toLowerCase());
+    if(idx<0)return esc(name);
+    return esc(name.slice(0,idx))+'<mark>'+esc(name.slice(idx,idx+q.length))+'</mark>'+esc(name.slice(idx+q.length));
+  }
+
+  function pick(name){
+    inp.value=name;
+    close();
+    const pw=document.getElementById('loginPassword');
+    if(pw)pw.focus();
+  }
+
+  function setActive(i){
+    const btns=box.querySelectorAll('button');
+    if(!btns.length)return;
+    active=(i+btns.length)%btns.length;
+    btns.forEach((b,n)=>b.classList.toggle('on',n===active));
+    btns[active].scrollIntoView({block:'nearest'});
+  }
+
+  async function update(){
+    const q=normName(inp.value);
+    if(!q){close();return}
+    await ensureNames();
+    const starts=[],contains=[];
+    for(const n of allNames){
+      const k=normName(n);
+      if(k===q)continue;
+      if(k.startsWith(q))starts.push(n);
+      else if(k.includes(q))contains.push(n);
+    }
+    matches=starts.concat(contains).slice(0,8);
+    if(!matches.length){close();return}
+    active=-1;
+    box.innerHTML=matches.map((n,i)=>`<button type="button" role="option" data-i="${i}">${highlight(n,inp.value.trim())}</button>`).join('');
+    box.classList.add('show');
+    window.__nameSuggestOpen=true;
+  }
+
+  inp.addEventListener('focus',()=>{ensureNames();if(inp.value.trim())update()});
+  inp.addEventListener('input',update);
+  inp.addEventListener('keydown',e=>{
+    if(!window.__nameSuggestOpen)return;
+    if(e.key==='ArrowDown'){e.preventDefault();setActive(active+1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();setActive(active-1)}
+    else if(e.key==='Escape'){e.preventDefault();close()}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(active>=0&&matches[active])pick(matches[active]);
+      else{close();const pw=document.getElementById('loginPassword');if(pw)pw.focus()}
+    }
+  });
+  box.addEventListener('pointerdown',e=>{
+    const btn=e.target.closest('button[data-i]');
+    if(!btn)return;
+    e.preventDefault();
+    pick(matches[Number(btn.dataset.i)]);
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.name-wrap'))close();
+  });
+})();
 </script>
 </body>
 </html>

@@ -518,6 +518,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .name-suggest button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500}
 .name-suggest button:hover,.name-suggest button.on{background:var(--soft);color:var(--accent-ink)}
 .name-suggest mark{background:transparent;color:var(--accent);font-weight:800}
+
+/* ===== Tombol Logout (sidebar) ===== */
+.sb-logout{margin-top:10px;border:1px solid var(--field-line);background:var(--field);color:var(--bad)}
+.sb-logout .ic{background:rgba(217,45,32,.10);border-color:rgba(217,45,32,.22);color:var(--bad)}
+:root[data-theme="dark"] .sb-logout .ic{background:rgba(255,107,95,.14);border-color:rgba(255,107,95,.30)}
+.sb-logout:hover{background:rgba(217,45,32,.10);border-color:rgba(217,45,32,.28)}
+:root[data-theme="dark"] .sb-logout:hover{background:rgba(255,107,95,.16);border-color:rgba(255,107,95,.34)}
 </style>
 </head>
 <body>
@@ -563,6 +570,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
         <hr><div class="copy">© 2026 Trainer MAPTECH<br>All Rights Reserved</div>
       </div>
     </div>
+    <button class="sb-item sb-logout" type="button" data-hx onclick="haptic();closeSidebar();logoutCalculator('Anda telah keluar. Silakan login kembali.')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>Logout</button>
   </div>
 </aside>
 

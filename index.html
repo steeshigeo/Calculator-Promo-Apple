@@ -728,7 +728,7 @@ function setStatus(text){const el=document.getElementById('updatedText');if(el)e
 function normalizePromoData(){if(!DATA)return;DATA.card_options=(Array.isArray(DATA.card_options)?DATA.card_options:[]).filter(c=>!IGNORE_PROMO_KEYWORDS.some(k=>String(c.name||'').toLowerCase().includes(k)));DATA.promos=(Array.isArray(DATA.promos)?DATA.promos:[]).map(x=>({...x,key:`${x.promo}|${x.period}|${x.scheme}|${x.min}|${x.max}|${x.discount}`}))}
 function formatUpdated(s){const d=new Date(s);if(!s||isNaN(d))return s||'-';return d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 function isValidData(d){return !!(d&&d.catalog&&Array.isArray(d.promos)&&Array.isArray(d.qoala)&&Array.isArray(d.providers)&&Array.isArray(d.trade_in)&&Array.isArray(d.bnpl)&&Array.isArray(d.card_options))}
-function applyData(incoming,label){DATA=incoming;normalizePromoData();liveDataVersion=String(incoming.version||'');ensureSelection();autoQoala();setStatus(`${label} • update ${formatUpdated(incoming.updated_at)}`);render()}
+function applyData(incoming,label){DATA=incoming;normalizePromoData();liveDataVersion=String(incoming.version||'');ensureSelection();autoQoala();setStatus(`${label} • Update. ${formatUpdated(incoming.updated_at)}`);render()}
 async function loadLiveData(force=false){
   if(liveSyncBusy&&!force)return false;
   liveSyncBusy=true;
@@ -739,7 +739,7 @@ async function loadLiveData(force=false){
     const incoming=await res.json();
     if(!isValidData(incoming))throw new Error('format data.json tidak valid');
     const v=String(incoming.version||'');
-    if(DATA&&v&&v===liveDataVersion){setStatus(`Data tersinkron ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} • update ${formatUpdated(incoming.updated_at)}`);return true}
+    if(DATA&&v&&v===liveDataVersion){setStatus(`Data tersinkron ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} • Update. ${formatUpdated(incoming.updated_at)}`);return true}
     applyData(incoming,'Data terbaru');
     try{localStorage.setItem(DATA_CACHE_KEY,JSON.stringify(incoming))}catch(e){}
     return true;
@@ -788,14 +788,14 @@ function providerItems(){return arr(DATA.providers).filter(p=>p.brand===state.pr
 function setTab(t){haptic();state.tab=t;state.variant='';state.group=groupsForTab(t)[0]||'';state.connectivity='';state.storage='';state.qoala='';state.qoalaOff=false;state.provider='';state.providerItem='';state.promo='';render()}
 function groupsForTab(t){return [...new Set(arr(DATA.catalog?.[t]).map(p=>p.group))]}
 function setGroup(v){state.group=v;state.variant='';state.connectivity=isIPad()?(connectivityOptions()[0]||''):'';state.storage=storages()[0]||'';state.qoala='';state.qoalaOff=false;state.providerItem='';state.promo='';render()}
-function setConnectivity(v){state.connectivity=v;state.variant='';state.storage=storages()[0]||'';state.qoala='';state.qoalaOff=false;state.promo='';render()}
+function setConnectivity(v){state.connectivity=v;state.variant='';state.storage=storages()[0]||'';state.qoala='';state.qoalaOff=false;state.providerItem='';state.promo='';render()}
 function setStorage(v){state.storage=v;state.variant='';autoQoala();state.promo='';render()}
 function setTradeBrand(v){state.tradeBrand=v;state.tradeModel='';state.tradeGrade='';state.tradein=0;ensureTradein();render()}
 function setTradeModel(v){state.tradeModel=v;state.tradeGrade='';ensureTradein();render()}
 function setTradeGrade(v){state.tradeGrade=v;ensureTradein();state.promo='';refreshSummary()}
 function renderTabs(){document.getElementById('tabs').innerHTML=['iPhone','iPad','Apple Watch','Mac'].map(t=>`<button class="tab ${state.tab===t?'active':''}" data-hx onclick="setTab('${t}')">${t}</button>`).join('');hxWrap(document.getElementById('tabs'))}
 function render(){ensureSelection();autoQoala();renderTabs();const p=selectedProduct();const q=quote();const groupsNow=groups();const tradeRows=tradeModels();const qopts=eligibleQoala();const promos=selectedPromoOptions();const card=DATA.card_options.find(x=>x.name===state.card);const fin=DATA.bnpl.find(x=>x.name===state.financing);const mac=state.tab==='Mac';const vopts=variantOptions();const vmulti=new Set(vopts.map(x=>x.promo_price)).size>1;let html='';
- html+=`<section class="hero">${greetHtml()}<div class="hero-kicker">Smart promo calculator</div><div class="hero-title">Simulasi ${esc(state.tab)}</div><div class="hero-sub">Pilih produk, Trade In, proteksi, provider, metode pembayaran, dan promo bank. Nilai promo dihitung dari master Excel.</div><div class="hero-badges"><span class="badge">4 kategori Apple</span><span class="badge">Trade In by Grade</span><span class="badge">Qoala Auto Range</span><span class="badge">Promo Bank by Min/Max</span></div></section>`;
+ html+=`<section class="hero">${greetHtml()}<div class="hero-kicker">Smart promo calculator</div><div class="hero-title">Simulasi ${esc(state.tab)}</div></section>`;
  html+='<div class="col-main">';
  html+=`<section class="card c-device"><div class="section-head"><div class="step">1</div><div><div class="section-title">Device</div><div class="section-sub">Model dan spesifikasi mengikuti Price List</div></div></div><div class="grid"><div class="field full"><label class="label">Tipe Device</label><select class="control" onchange="setGroup(this.value)">${options(groupsNow.map(x=>({value:x,label:x})),state.group,'Pilih tipe device…')}</select></div>${isIPad()?`<div class="field"><label class="label">Connectivity</label><select class="control" onchange="setConnectivity(this.value)">${options(connectivityOptions().map(x=>({value:x,label:x})),state.connectivity)}</select></div>`:''}<div class="field${vopts.length>1&&!isIPad()?' full':''}"><label class="label">${mac?'RAM / Storage':'Storage'}</label><select class="control" onchange="setStorage(this.value)">${options(storages().map(x=>({value:x,label:x})),state.storage)}</select></div>${vopts.length>1?`<div class="field full"><label class="label">Varian / Warna <span style="font-weight:500">(${vopts.length} pilihan)</span></label><select class="control" onchange="setVariant(this.value)">${vopts.map(x=>`<option value="${esc(x.article)}" ${p&&x.article===p.article?'selected':''}>${esc(variantLabel(x,vmulti))}</option>`).join('')}</select></div>`:''}<div class="field${vopts.length>1?' full':''}"><label class="label">Harga Promo</label><input class="control" value="${IDR(p?.promo_price||0)}" readonly></div></div><div class="pricebox"><div class="stat"><div class="k">Harga Normal</div><div class="v">${IDR(p?.normal_price||0)}</div></div><div class="stat promo"><div class="k">Harga Promo</div><div class="v">${IDR(p?.promo_price||0)}</div><div class="save">Hemat ${IDR(Math.max(0,(p?.normal_price||0)-(p?.promo_price||0)))}</div></div></div></section>`;
  html+=`<section class="card c-trade"><div class="section-head"><div class="step">2</div><div><div class="section-title">Trade In</div><div class="section-sub">Pilih merk, tipe, lalu grade</div></div></div><div class="grid"><div class="field"><label class="label">Merk HP</label><select class="control" onchange="setTradeBrand(this.value)">${options(tradeBrands().map(x=>({value:x,label:fmtBrand(x)})),state.tradeBrand,'Pilih merk HP…')}</select></div><div class="field"><label class="label">Tipe HP</label><select class="control" onchange="setTradeModel(this.value)" ${state.tradeBrand?'':'disabled'}>${options(tradeModels().map(x=>({value:x.model,label:fmtName(x.model)})),state.tradeModel,'Pilih tipe HP…')}</select></div><div class="field full"><label class="label">Grade & Harga</label><select class="control" onchange="setTradeGrade(this.value)" ${state.tradeModel?'':'disabled'}>${options(tradeGrades(),state.tradeGrade,'Pilih grade…')}</select></div></div><div class="mini-note">Trade In terpilih: <strong id="tradeSel">${tradeSelText()}</strong></div></section>`;
@@ -956,7 +956,7 @@ async function ghFetch(path,opt){
   return r;
 }
 async function fetchDataJson(){try{const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return isValidData(j)?j:null}catch(e){return null}}
-function restoreStatus(){if(DATA)setStatus(`Data tersinkron • update ${formatUpdated(DATA.updated_at)}`)}
+function restoreStatus(){if(DATA)setStatus(`Data tersinkron • Update. ${formatUpdated(DATA.updated_at)}`)}
 /* ===== Akses: password global lewat access.json (hash PBKDF2) ===== */
 const ADMIN_USER='MAPTECH';
 const ACCESS_URL='access.json';

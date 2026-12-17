@@ -524,6 +524,93 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 :root[data-theme="dark"] .sb-logout .ic{background:rgba(255,107,95,.14);border-color:rgba(255,107,95,.30)}
 .sb-logout:hover{background:rgba(217,45,32,.10);border-color:rgba(217,45,32,.28)}
 :root[data-theme="dark"] .sb-logout:hover{background:rgba(255,107,95,.16);border-color:rgba(255,107,95,.34)}
+
+/* ===== v9: Soft gradient pembeda kartu 1–7 ===== */
+.c-device, .c-trade, .c-qoala, .c-provider, .c-pay, .c-promo, .c-talk{
+  border-left-width: 3px;
+}
+
+/* Light mode */
+.c-device{
+  background: linear-gradient(145deg, rgba(0,122,255,.10), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(0,122,255,.55);
+}
+.c-device .step{background: linear-gradient(135deg,#007aff,#38bdf8); box-shadow:0 0 0 4px rgba(0,122,255,.12),0 8px 16px rgba(0,122,255,.28)}
+
+.c-trade{
+  background: linear-gradient(145deg, rgba(245,158,11,.11), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(245,158,11,.55);
+}
+.c-trade .step{background: linear-gradient(135deg,#f59e0b,#fb923c); box-shadow:0 0 0 4px rgba(245,158,11,.13),0 8px 16px rgba(245,158,11,.28)}
+
+.c-qoala{
+  background: linear-gradient(145deg, rgba(16,185,129,.11), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(16,185,129,.55);
+}
+.c-qoala .step{background: linear-gradient(135deg,#10b981,#2dd4bf); box-shadow:0 0 0 4px rgba(16,185,129,.13),0 8px 16px rgba(16,185,129,.28)}
+
+.c-provider{
+  background: linear-gradient(145deg, rgba(139,92,246,.11), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(139,92,246,.55);
+}
+.c-provider .step{background: linear-gradient(135deg,#8b5cf6,#c084fc); box-shadow:0 0 0 4px rgba(139,92,246,.13),0 8px 16px rgba(139,92,246,.28)}
+
+.c-pay{
+  background: linear-gradient(145deg, rgba(6,182,212,.11), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(6,182,212,.55);
+}
+.c-pay .step{background: linear-gradient(135deg,#06b6d4,#3b82f6); box-shadow:0 0 0 4px rgba(6,182,212,.13),0 8px 16px rgba(6,182,212,.28)}
+
+.c-promo{
+  background: linear-gradient(145deg, rgba(244,63,94,.10), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(244,63,94,.52);
+}
+.c-promo .step{background: linear-gradient(135deg,#f43f5e,#fb7185); box-shadow:0 0 0 4px rgba(244,63,94,.12),0 8px 16px rgba(244,63,94,.28)}
+
+.c-talk{
+  background: linear-gradient(145deg, rgba(99,102,241,.11), rgba(255,255,255,.68) 62%);
+  border-left-color: rgba(99,102,241,.55);
+}
+.c-talk .step{background: linear-gradient(135deg,#6366f1,#818cf8); box-shadow:0 0 0 4px rgba(99,102,241,.13),0 8px 16px rgba(99,102,241,.28)}
+
+/* Dark mode */
+:root[data-theme="dark"] .c-device{
+  background: linear-gradient(145deg, rgba(10,132,255,.18), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(56,189,248,.65);
+}
+:root[data-theme="dark"] .c-trade{
+  background: linear-gradient(145deg, rgba(245,158,11,.16), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(251,191,36,.62);
+}
+:root[data-theme="dark"] .c-qoala{
+  background: linear-gradient(145deg, rgba(16,185,129,.16), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(52,211,153,.62);
+}
+:root[data-theme="dark"] .c-provider{
+  background: linear-gradient(145deg, rgba(139,92,246,.18), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(192,132,252,.65);
+}
+:root[data-theme="dark"] .c-pay{
+  background: linear-gradient(145deg, rgba(6,182,212,.17), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(34,211,238,.62);
+}
+:root[data-theme="dark"] .c-promo{
+  background: linear-gradient(145deg, rgba(244,63,94,.16), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(251,113,133,.62);
+}
+:root[data-theme="dark"] .c-talk{
+  background: linear-gradient(145deg, rgba(99,102,241,.18), rgba(38,42,58,.58) 65%);
+  border-left-color: rgba(129,140,248,.65);
+}
+
+/* Samakan warna strip hover atas dengan warna masing-masing kartu */
+.c-device::after{background:linear-gradient(90deg,#007aff,#38bdf8)}
+.c-trade::after{background:linear-gradient(90deg,#f59e0b,#fb923c)}
+.c-qoala::after{background:linear-gradient(90deg,#10b981,#2dd4bf)}
+.c-provider::after{background:linear-gradient(90deg,#8b5cf6,#c084fc)}
+.c-pay::after{background:linear-gradient(90deg,#06b6d4,#3b82f6)}
+.c-promo::after{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+.c-talk::after{background:linear-gradient(90deg,#6366f1,#818cf8)}
 </style>
 </head>
 <body>

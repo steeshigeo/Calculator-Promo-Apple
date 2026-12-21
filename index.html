@@ -908,17 +908,37 @@ function eligibleQoala(){const p=selectedProduct();if(!p)return [];const price=N
 function autoQoala(){if(state.qoalaOff){state.qoala='';return}const eligible=eligibleQoala();if(!eligible.length){state.qoala='';return}const keep=eligible.find(x=>x.article===state.qoala);if(!keep){const match=eligible.find(x=>x.qoala_tenor===Number(state.tenor));state.qoala=(match||eligible[0]).article}}
 function matchingTradePromos(tradeVal){
   const v=Number(tradeVal||0);
-  if(!v)return [];
+  if(!v||!state.tradeBrand)return [];
   const today=todayISO();
-  const tabMap={iPhone:'iphone',iPad:'ipad','Apple Watch':'watch',Mac:'mac'};
-  const want=tabMap[state.tab]||'';
+  const {brand:tBrandRaw,cat:tCatRaw}=parseTradeKey(state.tradeBrand);
+  const tBrand=String(tBrandRaw||'').toLowerCase();
+  const tCat=String(tCatRaw||'').toLowerCase();
+  const tModel=String(state.tradeModel||'').toLowerCase();
+  const tText=`${tBrand} ${tCat} ${tModel}`;
+
   return arr(DATA?.trade_in_promos).filter(x=>{
-    const brand=String(x.brand||'').toLowerCase();
-    if(brand&&!brand.includes('apple'))return false;
-    const nd=String(x.new_device||'').toLowerCase();
-    if(want&&nd&&!nd.includes(want))return false;
     if(x.start_date&&today<x.start_date)return false;
     if(x.end_date&&today>x.end_date)return false;
+
+    const pBrand=String(x.brand||'').toLowerCase();
+    if(pBrand&&tBrand&&!tBrand.includes(pBrand)&&!pBrand.includes(tBrand))return false;
+
+    const oldDev=String(x.old_device||'').toLowerCase().trim();
+    if(oldDev&&oldDev!=='all'){
+      if(oldDev.includes('iphone')&&!tText.includes('iphone'))return false;
+      if(oldDev.includes('ipad')&&!tText.includes('ipad'))return false;
+      if(oldDev.includes('watch')&&!tText.includes('watch'))return false;
+      if(oldDev.includes('airpod')&&!tText.includes('airpod'))return false;
+      if(oldDev.includes('macbook')&&!tText.includes('macbook'))return false;
+    }
+
+    const nd=String(x.new_device||'').toLowerCase();
+    if(nd.includes('iphone')&&!tText.includes('iphone'))return false;
+    if(nd.includes('ipad')&&!tText.includes('ipad'))return false;
+    if(nd.includes('watch')&&!tText.includes('watch'))return false;
+    if(nd.includes('airpod')&&!tText.includes('airpod'))return false;
+    if(nd.includes('macbook')&&!tText.includes('macbook'))return false;
+
     const min=Number(x.rv_min||0);
     const max=(x.rv_max===null||x.rv_max===undefined||x.rv_max==='')?Infinity:Number(x.rv_max);
     return v>=min&&v<=max;
@@ -927,7 +947,27 @@ function matchingTradePromos(tradeVal){
 function tradePromoNoteHtml(tradeVal){
   const list=matchingTradePromos(tradeVal);
   if(!list.length)return '';
-  return list.map(x=>`<div class="mini-note"><b>Promo Trade in:</b> ${esc(x.event||'Cashback Trade In')} — <b>Cashback ${IDR(x.cashback)}</b> (${esc(x.rv_label||'')}${x.end_date?`, s/d ${esc(x.end_date)}`:''})</div>`).join('');
+  return list.map(x=>`<div class="mini-note"><b>Promo Trade in (${esc(x.new_device||x.brand||'')}):</b> ${esc(x.event||'Cashback Trade In')} — <b>Cashback ${IDR(x.cashback)}</b> (${esc(x.rv_label||'')}${x.end_date?`, s/d ${esc(x.end_date)}`:''})</div>`).join('');
+}
+function providerPriceInfo(x){
+  if(!x)return {after:0,before:0,disc:0,hasDisc:false};
+  const after=Number(x.repricing||x.current||x.reference||0);
+  const discCol=Math.max(0,Number(x.discount||0));
+  const ref=Number(x.reference||0);
+  const before=discCol>0?(ref>after?ref:after+discCol):(ref>after?ref:after);
+  const disc=discCol>0?discCol:Math.max(0,before-after);
+  return {after,before,disc,hasDisc:disc>0&&before>after};
+}
+function providerDetailHtml(q){
+  if(!q||!q.prov)return '';
+  const pi=providerPriceInfo(q.prov);
+  const cmp=pi.hasDisc
+    ? `<span class="pill" style="text-decoration:line-through;opacity:.75">${IDR(pi.before)}</span><span class="pill">${IDR(pi.after)}</span><span class="pill">Diskon ${IDR(pi.disc)}</span>`
+    : `<span class="pill">${IDR(pi.after)}</span>`;
+  const note=pi.hasDisc
+    ? `<div class="mini-note">Harga sebelum diskon: <b>${IDR(pi.before)}</b> → Harga setelah diskon: <b>${IDR(pi.after)}</b> (hemat <b>${IDR(pi.disc)}</b>).</div>`
+    : '';
+  return `<div class="pillrow"><span class="pill">${esc(q.prov.brand)}</span><span class="pill">${esc(q.prov.description)}</span>${cmp}${state.tenor?`<span class="pill">${IDR(q.provMonthly)}/bulan</span>`:''}</div>${note}`;
 }
 function providerBrands(){return [...new Set(arr(DATA.providers).map(p=>p.brand))].sort()}
 function providerItems(){return arr(DATA.providers).filter(p=>p.brand===state.provider)}
@@ -944,9 +984,9 @@ function render(){ensureSelection();autoQoala();renderTabs();const p=selectedPro
  html+=`<section class="hero">${greetHtml()}<div class="hero-kicker">Smart promo calculator</div><div class="hero-title">Simulasi ${esc(state.tab)}</div></section>`;
  html+='<div class="col-main">';
  html+=`<section class="card c-device"><div class="section-head"><div class="step">1</div><div><div class="section-title">Device</div><div class="section-sub">Model dan spesifikasi mengikuti Price List</div></div></div><div class="grid"><div class="field full"><label class="label">Tipe Device</label><select class="control" onchange="setGroup(this.value)">${options(groupsNow.map(x=>({value:x,label:x})),state.group,'Pilih tipe device…')}</select></div>${isIPad()?`<div class="field"><label class="label">Connectivity</label><select class="control" onchange="setConnectivity(this.value)">${options(connectivityOptions().map(x=>({value:x,label:x})),state.connectivity)}</select></div>`:''}<div class="field${vopts.length>1&&!isIPad()?' full':''}"><label class="label">${mac?'RAM / Storage':'Storage'}</label><select class="control" onchange="setStorage(this.value)">${options(storages().map(x=>({value:x,label:x})),state.storage)}</select></div>${vopts.length>1?`<div class="field full"><label class="label">Varian / Warna <span style="font-weight:500">(${vopts.length} pilihan)</span></label><select class="control" onchange="setVariant(this.value)">${vopts.map(x=>`<option value="${esc(x.article)}" ${p&&x.article===p.article?'selected':''}>${esc(variantLabel(x,vmulti))}</option>`).join('')}</select></div>`:''}<div class="field${vopts.length>1?' full':''}"><label class="label">Harga Promo</label><input class="control" value="${IDR(p?.promo_price||0)}" readonly></div></div><div class="pricebox"><div class="stat"><div class="k">Harga Normal</div><div class="v">${IDR(p?.normal_price||0)}</div></div><div class="stat promo"><div class="k">Harga Promo</div><div class="v">${IDR(p?.promo_price||0)}</div><div class="save">Hemat ${IDR(Math.max(0,(p?.normal_price||0)-(p?.promo_price||0)))}</div></div></div></section>`;
- html+=`<section class="card c-trade"><div class="section-head"><div class="step">2</div><div><div class="section-title">Trade In</div><div class="section-sub">Pilih merk, tipe, lalu grade</div></div></div><div class="grid"><div class="field"><label class="label">Merk</label><select class="control" onchange="setTradeBrand(this.value)">${options(tradeBrandOptions(),state.tradeBrand,'Pilih merk…')}</select></div><div class="field"><label class="label">Tipe / Model</label><select class="control" onchange="setTradeModel(this.value)" ${state.tradeBrand?'':'disabled'}>${options(tradeModels().map(x=>({value:x.model,label:fmtName(x.model)})),state.tradeModel,'Pilih tipe…')}</select></div><div class="field full"><label class="label">Grade &amp; Harga</label><select class="control" onchange="setTradeGrade(this.value)" ${state.tradeModel?'':'disabled'}>${options(tradeGrades(),state.tradeGrade,'Pilih grade…')}</select></div></div><div class="mini-note">Trade In terpilih: <strong id="tradeSel">${tradeSelText()}</strong></div>${tradePromoNoteHtml(state.tradein)}</section>`;
+ html+=`<section class="card c-trade"><div class="section-head"><div class="step">2</div><div><div class="section-title">Trade In</div><div class="section-sub">Pilih merk, tipe, lalu grade</div></div></div><div class="grid"><div class="field"><label class="label">Merk</label><select class="control" onchange="setTradeBrand(this.value)">${options(tradeBrandOptions(),state.tradeBrand,'Pilih merk…')}</select></div><div class="field"><label class="label">Tipe / Model</label><select class="control" onchange="setTradeModel(this.value)" ${state.tradeBrand?'':'disabled'}>${options(tradeModels().map(x=>({value:x.model,label:fmtName(x.model)})),state.tradeModel,'Pilih tipe…')}</select></div><div class="field full"><label class="label">Grade &amp; Harga</label><select class="control" onchange="setTradeGrade(this.value)" ${state.tradeModel?'':'disabled'}>${options(tradeGrades(),state.tradeGrade,'Pilih grade…')}</select></div></div><div class="mini-note">Trade In terpilih: <strong id="tradeSel">${tradeSelText()}</strong></div><div id="tradePromoNote">${tradePromoNoteHtml(state.tradein)}</div></section>`;
  html+=`<section class="card c-qoala"><div class="section-head"><div class="step">3</div><div><div class="section-title">Qoala Protection</div><div class="section-sub">Hanya menampilkan tier yang sesuai range harga device</div></div></div><div class="field"><label class="label">Tier Qoala</label><select class="control" onchange="state.qoala=this.value;state.qoalaOff=!this.value;state.promo='';refreshSummary()"><option value="">Tidak pakai Qoala</option>${qopts.map(x=>`<option value="${esc(x.article)}" ${x.article===state.qoala?'selected':''}>${esc(x.description)} — ${IDR(x.repricing||x.current||x.reference)}</option>`).join('')}</select></div>${q.q?`<div class="pillrow"><span class="pill">${esc(q.q.description)}</span><span class="pill">Harga ${IDR(q.qTotal)}</span>${q.qMonthly!==null?`<span class="pill">${IDR(q.qMonthly)}/bulan</span>`:''}</div>`:`<div class="small">Contoh Rp15.999.000 hanya menampilkan tier Emerald (Max Rp20.000.000), bukan seluruh tier.</div>`}</section>`;
- html+=`<section class="card c-provider"><div class="section-head"><div class="step">4</div><div><div class="section-title">Provider</div><div class="section-sub">Pilih brand dan paket</div></div></div><div class="grid"><div class="field"><label class="label">Provider</label><select class="control" onchange="state.provider=this.value;state.providerItem='';state.promo='';render()">${options(providerBrands().map(x=>({value:x,label:x})),state.provider,'Pilih provider…')}</select></div><div class="field"><label class="label">Paket</label><select class="control" onchange="state.providerItem=this.value;state.promo='';refreshSummary()" ${state.provider?'':'disabled'}>${options(providerItems().map(x=>({value:x.article,label:`${x.description} — ${IDR(x.repricing||x.current||x.reference)}${Number(x.discount||0)>0?` (Diskon ${IDR(x.discount)})`:''}`})),state.providerItem,'Pilih paket…')}</select></div></div>${q.prov?`<div class="pillrow"><span class="pill">${esc(q.prov.brand)}</span><span class="pill">${esc(q.prov.description)}</span><span class="pill">${IDR(q.provTotal)}</span>${Number(q.prov.discount||0)>0?`<span class="pill">Diskon ${IDR(q.prov.discount)}</span>`:''}${state.tenor?`<span class="pill">${IDR(q.provMonthly)}/bulan</span>`:''}</div>`:''}</section>`;
+ html+=`<section class="card c-provider"><div class="section-head"><div class="step">4</div><div><div class="section-title">Provider</div><div class="section-sub">Pilih brand dan paket</div></div></div><div class="grid"><div class="field"><label class="label">Provider</label><select class="control" onchange="state.provider=this.value;state.providerItem='';state.promo='';render()">${options(providerBrands().map(x=>({value:x,label:x})),state.provider,'Pilih provider…')}</select></div><div class="field"><label class="label">Paket</label><select class="control" onchange="state.providerItem=this.value;state.promo='';refreshSummary()" ${state.provider?'':'disabled'}>${options(providerItems().map(x=>{const pi=providerPriceInfo(x);return {value:x.article,label:`${x.description} — ${pi.hasDisc?`${IDR(pi.before)} → `:''}${IDR(pi.after)}${pi.hasDisc?` (Diskon ${IDR(pi.disc)})`:''}`}}),state.providerItem,'Pilih paket…')}</select></div></div><div id="providerDetail">${providerDetailHtml(q)}</div></section>`;
  html+=payStepHtml(q,fin,card);
  html+=promoStepHtml(q,promos);
  html+='</div><aside class="col-side">';
@@ -954,7 +994,7 @@ function render(){ensureSelection();autoQoala();renderTabs();const p=selectedPro
  html+=`<section class="card c-talk"><div class="section-head"><div class="step">7</div><div><div class="section-title">Saran Sales Talk</div><div class="section-sub">Jelas, natural, dan tetap lengkap</div></div></div><div class="talk" id="salesTalk">${esc(salesTalk(q))}</div></section>`;
  html+='</aside>';document.getElementById('app').innerHTML=html;document.getElementById('actions').classList.remove('hide');}
 function tradeSelText(){if(!state.tradeBrand||!state.tradeModel||!state.tradeGrade)return 'Belum dipilih';const {brand,cat}=parseTradeKey(state.tradeBrand);return `${fmtBrand(brand)} - ${cat} / ${fmtName(state.tradeModel)} / ${gradeLabel(state.tradeGrade)} — ${IDR(state.tradein)}`}
-function refreshSummary(){const ts=document.getElementById('tradeSel');if(ts)ts.textContent=tradeSelText();const el=document.querySelector('.summary');if(!el)return;const q=quote();el.innerHTML=`<div class="section-head"><div class="step">✓</div><div><div class="section-title">Rincian Simulasi</div><div class="section-sub">Ringkasan seluruh promo & komponen customer</div></div></div>`+summaryHtml(q);const t=document.getElementById('salesTalk');if(t)t.textContent=salesTalk(q);refreshPayNotes(q)}
+function refreshSummary(){const ts=document.getElementById('tradeSel');if(ts)ts.textContent=tradeSelText();const tp=document.getElementById('tradePromoNote');if(tp)tp.innerHTML=tradePromoNoteHtml(state.tradein);const q=quote();const pd=document.getElementById('providerDetail');if(pd)pd.innerHTML=providerDetailHtml(q);const el=document.querySelector('.summary');if(!el)return;el.innerHTML=`<div class="section-head"><div class="step">✓</div><div><div class="section-title">Rincian Simulasi</div><div class="section-sub">Ringkasan seluruh promo & komponen customer</div></div></div>`+summaryHtml(q);const t=document.getElementById('salesTalk');if(t)t.textContent=salesTalk(q);refreshPayNotes(q)}
 function refreshPayNotes(q){
   const dt=document.getElementById('debitTotal');if(dt)dt.textContent=IDR(q.total);
   const en=document.querySelector('.c-pay .edcnote');

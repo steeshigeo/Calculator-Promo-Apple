@@ -41,6 +41,7 @@ SHEET_NAMES = {
     "qoala": "Qoala Protection",
     "trade": "BBTI",
     "trade_accy": "BBTI Accy",  # opsional: trade-in non-smartphone dengan kolom Category di kolom H
+    "trade_promo": "Promo Trade in",  # opsional: promo cashback trade-in (rename dari on-going trade in)
     "bank": "BANK",             # opsional: daftar bank + tenor kartu kredit
 }
 REQUIRED_SHEETS = ("price", "promo", "bnpl", "provider", "qoala", "trade")
@@ -333,6 +334,7 @@ def parse_catalog(rows):
     iref = find(lambda x: x.startswith("reference"))
     icur = find(lambda x: x.startswith("current"))
     irep = find(lambda x: "repricing" in x)
+    idisc = find(lambda x: x.startswith(("discount", "diskon")))
     if ia < 0:
         raise SheetError("Kolom 'SAP Article' tidak ditemukan di sheet Provider/Qoala.")
     if irep < 0:
@@ -350,6 +352,7 @@ def parse_catalog(rows):
             "reference": num(cell(row, iref)) if iref >= 0 else 0,
             "current": num(cell(row, icur)) if icur >= 0 else 0,
             "repricing": num(cell(row, irep)),
+            "discount": num(cell(row, idisc)) if idisc >= 0 else 0,
         })
     return out
 
@@ -357,13 +360,28 @@ def parse_catalog(rows):
 def parse_qoala(rows):
     qoala = parse_catalog(rows)
     for q in qoala:
-        m = re.search(r"Max\s*([0-9.]+)", q["description"], re.I)
-        q["max_device"] = int(m.group(1).replace(".", "")) if m else 0
-        m = re.search(r"(\d+)\s*bulan", q["description"], re.I)
-        tenor = int(m.group(1)) if m else None
-        if not tenor:
-            m = re.search(r"\((\d+)-", q["article"])
-            tenor = int(m.group(1)) if m else None
+        desc = q["description"]
+        art = q["article"]
+
+        # 1. Format lama: "Max 20.000.000"
+        m_max = re.search(r"Max\s*([0-9.]+)", desc, re.I)
+        max_device = int(m_max.group(1).replace(".", "")) if m_max else 0
+
+        # 2. Format lama: "12 bulan"
+        m_tenor = re.search(r"(\d+)\s*bulan", desc, re.I)
+        tenor = int(m_tenor.group(1)) if m_tenor else None
+
+        # 3. Format baru: "PROTEKSI EMERALD 24-20" atau "KLAVVIP (18-65)"
+        #    angka pertama = tenor (bulan), angka kedua = maks harga device (juta rupiah)
+        if not max_device or not tenor:
+            m_pair = re.search(r"\b(\d+)\s*-\s*(\d+)\b", desc) or re.search(r"\(\s*(\d+)\s*-\s*(\d+)\s*\)", art)
+            if m_pair:
+                if not tenor:
+                    tenor = int(m_pair.group(1))
+                if not max_device:
+                    max_device = int(m_pair.group(2)) * 1_000_000
+
+        q["max_device"] = max_device
         q["qoala_tenor"] = tenor
     return qoala
 
@@ -436,6 +454,144 @@ def parse_trade_in_accy(rows):
         grades = {g: num(cell(row, i)) for g, i in gcols.items() if cell(row, i) not in (None, "")}
         if grades:
             out.append({"category": cat, "brand": brand, "model": model, "grades": grades})
+    return out
+
+
+def _parse_rv_range(raw):
+    s = norm_ws(raw)
+    if not s:
+        return 0, None
+    nums = [num(x) for x in re.findall(r"[0-9][0-9.,]*", s) if num(x) > 0]
+    if not nums:
+        return 0, None
+    if ">=" in s or ">" in s or "≥" in s:
+        return int(nums[0]), None
+    if len(nums) >= 2:
+        return int(min(nums[0], nums[1])), int(max(nums[0], nums[1]))
+    return int(nums[0]), None
+
+
+def _parse_any_date(v):
+    if v is None or v == "":
+        return None
+    if isinstance(v, datetime):
+        return v.date().isoformat()
+    if isinstance(v, date):
+        return v.isoformat()
+    s = norm_ws(v)
+    if not s:
+        return None
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", s)
+    if m:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    m = re.match(r"(\d{1,2})[\s\-/]([a-zA-Z]+)[\s\-/](\d{2,4})", s)
+    if m:
+        day, mon_s, yr_s = int(m.group(1)), m.group(2).lower(), int(m.group(3))
+        if yr_s < 100:
+            yr_s += 2000
+        mon = MONTHS.get(mon_s) or MONTHS.get(mon_s[:3])
+        if mon:
+            try:
+                return date(yr_s, mon, day).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def parse_trade_in_promos(rows):
+    """Sheet Promo Trade in (rename dari on-going trade in)."""
+    if not rows or len(rows) < 2:
+        return []
+    hi = None
+    for r in range(min(6, len(rows))):
+        h = [hdr(v) for v in rows[r]]
+        if "brand" in h and any("old device rv" in x for x in h) and any("cashback" in x for x in h):
+            hi = r
+            break
+    if hi is None:
+        return []
+    h = [hdr(v) for v in rows[hi]]
+
+    def find(pred):
+        return next((i for i, x in enumerate(h) if pred(x)), -1)
+
+    ib = find(lambda x: x == "brand")
+    in_dev = find(lambda x: "new device" in x)
+    iprice = find(lambda x: "price range" in x)
+    iold = find(lambda x: "old device type" in x)
+    irv = find(lambda x: "old device rv" in x)
+    icb = find(lambda x: "cashback" in x)
+    ievent = find(lambda x: "event" in x)
+    istart = find(lambda x: "start date" in x)
+    iend = find(lambda x: "end date" in x)
+    istore = find(lambda x: x in ("store", "stores"))
+
+    out = []
+    carry = {
+        "brand": "", "new_device": "", "price_range": "", "old_device": "",
+        "event": "", "start_date": None, "end_date": None, "store": "",
+    }
+    for row in rows[hi + 1:]:
+        rv_raw = norm_ws(cell(row, irv)) if irv >= 0 else ""
+        cb = num(cell(row, icb)) if icb >= 0 else 0
+        brand_raw = norm_ws(cell(row, ib)) if ib >= 0 else ""
+        new_raw = norm_ws(cell(row, in_dev)) if in_dev >= 0 else ""
+        price_raw = norm_ws(cell(row, iprice)) if iprice >= 0 else ""
+        old_raw = norm_ws(cell(row, iold)) if iold >= 0 else ""
+        event_raw = norm_ws(cell(row, ievent)) if ievent >= 0 else ""
+        start_raw = _parse_any_date(cell(row, istart)) if istart >= 0 else None
+        end_raw = _parse_any_date(cell(row, iend)) if iend >= 0 else None
+        store_raw = norm_ws(cell(row, istore)) if istore >= 0 else ""
+
+        if brand_raw:
+            carry["brand"] = brand_raw
+            carry["new_device"] = new_raw
+            carry["price_range"] = price_raw
+            carry["old_device"] = old_raw
+            carry["event"] = event_raw
+            carry["start_date"] = start_raw
+            carry["end_date"] = end_raw
+            carry["store"] = store_raw
+        else:
+            if new_raw:
+                carry["new_device"] = new_raw
+                carry["price_range"] = price_raw
+                carry["old_device"] = old_raw
+                carry["event"] = event_raw
+                carry["start_date"] = start_raw
+                carry["end_date"] = end_raw
+                carry["store"] = store_raw
+            else:
+                if price_raw:
+                    carry["price_range"] = price_raw
+                if old_raw:
+                    carry["old_device"] = old_raw
+                if event_raw:
+                    carry["event"] = event_raw
+                if start_raw:
+                    carry["start_date"] = start_raw
+                if end_raw:
+                    carry["end_date"] = end_raw
+                if store_raw:
+                    carry["store"] = store_raw
+
+        if not rv_raw and not cb:
+            continue
+        rv_min, rv_max = _parse_rv_range(rv_raw)
+        out.append({
+            "brand": carry["brand"],
+            "new_device": carry["new_device"],
+            "price_range": carry["price_range"],
+            "old_device": carry["old_device"],
+            "rv_label": rv_raw,
+            "rv_min": rv_min,
+            "rv_max": rv_max,
+            "cashback": cb,
+            "event": carry["event"],
+            "start_date": carry["start_date"],
+            "end_date": carry["end_date"],
+            "store": carry["store"],
+        })
     return out
 
 
@@ -746,6 +902,11 @@ def build(sheets, today, source_name, warnings):
     else:
         warnings.append("Sheet 'BBTI Accy' tidak ditemukan -> hanya data 'BBTI' (Smartphone) yang dimuat.")
 
+    trade_promo_rows = get("trade_promo")
+    trade_in_promos = parse_trade_in_promos(trade_promo_rows) if trade_promo_rows is not None else []
+    if trade_promo_rows is None:
+        warnings.append("Sheet 'Promo Trade in' tidak ditemukan -> promo trade-in tidak dimuat.")
+
     data = {
         "source_file": source_name,
         "catalog": catalog,
@@ -753,6 +914,7 @@ def build(sheets, today, source_name, warnings):
         "providers": parse_catalog(get("provider")),
         "qoala": parse_qoala(get("qoala")),
         "trade_in": trade_in,
+        "trade_in_promos": trade_in_promos,
         "card_options": banks,
         "debit_options": debit,
         "bank_source": bank_source,

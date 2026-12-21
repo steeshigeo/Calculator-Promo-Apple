@@ -1544,13 +1544,28 @@ function promoStepHtml(q,promos){
   else body=`<div class="grid"><div class="field full"><label class="label">Purchase Amount (harga device promo)</label><input class="control" value="${IDR(q.promoBase||0)}" readonly></div></div>`+(promos.length?`<div class="plist" role="radiogroup" aria-label="Promo bank"><button type="button" class="pitem none ${q.promo?'':'sel'}" role="radio" aria-checked="${q.promo?'false':'true'}" onclick="setPromoIdx(-1)"><span class="rad"></span><span class="ptxt"><span class="pl"><b>Tidak pakai promo bank</b></span></span></button>${promos.map((x,i)=>promoItemHtml(x,i,!!(q.promo&&q.promo.key===x.key),qn)).join('')}</div>`:`<div class="mini-note">Tidak ada promo ${esc(state.card)} untuk ${esc(state.tab)} yang aktif pada Purchase Amount ${IDR(q.promoBase||0)} saat ini.</div>`)+`<div id="promoDetail">${promoDetailHtml(q)}</div>`;
   return `<section class="card c-promo"><div class="section-head"><div class="step">6</div><div><div class="section-title">PROMO</div><div class="section-sub">Hanya promo bank yang sesuai kartu terpilih, device, dan range Purchase Amount (min–max)</div></div></div>${body}</section>`;
 }
+function qoalaPriceInfo(x){
+  if(!x)return {after:0,before:0,disc:0,hasDisc:false};
+  const after=Number(x.repricing||x.current||x.reference||0);
+  const discCol=Math.max(0,Number(x.discount||0));
+  const ref=Number(x.reference||0);
+  const before=discCol>0?(ref>after?ref:after+discCol):(ref>after?ref:after);
+  const disc=discCol>0?discCol:Math.max(0,before-after);
+  return {after,before,disc,hasDisc:disc>0&&before>after};
+}
 function summaryHtml(q){
   if(!q.p)return '<div class="empty">Pilih device terlebih dahulu.</div>';
   const fin=state.payment==='financing',deb=q.isDebit;
   const direct=q.directDiscount>0?`<div class="srow"><span>Promo Direct Discount — ${esc(q.promo.promo)}${state.card?' ('+esc(state.card)+')':''}</span><strong class="green">-${IDR(q.directDiscount)}</strong></div><div class="srow"><span>Harga device setelah promo bank</span><strong>${IDR(q.deviceAfterPromo)}</strong></div>`:'';
   const cb=q.billingCashback>0?`<div class="srow"><span>Cashback by Billing — ${esc(q.promo.promo)} (dari bank, tidak memotong)</span><strong class="green">${IDR(q.billingCashback)}</strong></div><div class="srow"><span>Perkiraan bersih setelah cashback</span><strong class="green">${IDR(q.netAfterBilling)}</strong></div>`:'';
   const wv=q.waiveN>0?`<div class="srow"><span>${esc(q.promo.scheme)} — ${esc(q.promo.promo)} (gratis ${q.waiveN} cicilan, tidak memotong harga)</span><strong class="green">-${IDR(q.waiveSaving)}</strong></div><div class="srow"><span>Cicilan yang dibayar customer</span><strong>${q.payableMonths} dari ${q.tenor} bulan</strong></div><div class="srow"><span>Total pembayaran setelah free waive</span><strong class="green">${IDR(q.totalAfterWaive)}</strong></div>`:'';
-  return `<div class="rows"><div class="srow"><span>Harga normal</span><strong class="strike">${IDR(q.normal)}</strong></div><div class="srow"><span>Potongan promo device</span><strong class="green">-${IDR(q.deviceDisc)}</strong></div><div class="srow"><span>Harga device promo</span><strong>${IDR(q.device)}</strong></div>${direct}<div class="srow"><span>Qoala</span><strong>+${IDR(q.qTotal)}</strong></div><div class="srow"><span>Provider</span><strong>+${IDR(q.provTotal)}</strong></div><div class="srow"><span>Trade In ${state.tradeGrade?`(${esc(gradeLabel(state.tradeGrade))})`:''}</span><strong>-${IDR(q.trade)}</strong></div>${fin?`<div class="srow"><span>DP</span><strong>-${IDR(q.upfront)}</strong></div><div class="srow"><span>Biaya Admin</span><strong>+${IDR(q.admin)}</strong></div>`:''}<div class="srow total"><span>Total Bayar Customer</span><strong>${IDR(q.total)}</strong></div>${cb}${wv}${deb?'<div class="srow"><span>Cara bayar</span><strong>Bayar penuh (tanpa cicilan)</strong></div>':`<div class="srow"><span>Estimasi beban / bulan</span><strong>${IDR(q.monthlyAll)}</strong></div>`}</div>${q.billingCashback>0?`<div class="tiny">${esc(CB_NOTE)}</div>`:''}${q.waiveN>0?`<div class="tiny">Free Waive: harga tidak dipotong. ${q.waiveN} dari ${q.tenor} cicilan digratiskan, customer membayar ${q.payableMonths} cicilan × ${IDR(q.monthlyAll)} per bulan.</div>`:''}<div class="big">${deb?IDR(q.total):IDR(q.monthlyAll)+' / bulan'}</div><div class="tiny">Metode: ${esc(q.methodLabel)}${q.promo?` • ${esc(q.promo.promo)} • ${esc(q.promo.scheme)}`:''}</div>`;
+  const qInfo=qoalaPriceInfo(q.q);
+  const qPromoRow=(q.q&&qInfo.hasDisc)?`<div class="srow"><span>Diskon Qoala Protection (${esc(q.q.description)})</span><strong class="green">-${IDR(qInfo.disc)} (dari ${IDR(qInfo.before)})</strong></div>`:'';
+  const pInfo=providerPriceInfo(q.prov);
+  const pPromoRow=(q.prov&&pInfo.hasDisc)?`<div class="srow"><span>Diskon Provider (${esc(q.prov.brand)} ${esc(q.prov.description)})</span><strong class="green">-${IDR(pInfo.disc)} (dari ${IDR(pInfo.before)})</strong></div>`:'';
+  const tpList=q.trade?matchingTradePromos(q.trade):[];
+  const tpRows=tpList.map(x=>`<div class="srow"><span>Promo Trade In (${esc(x.brand||'')}${x.event?' — '+esc(x.event):''})</span><strong class="green">Cashback ${IDR(x.cashback)}</strong></div>`).join('');
+  return `<div class="rows"><div class="srow"><span>Harga normal</span><strong class="strike">${IDR(q.normal)}</strong></div><div class="srow"><span>Potongan promo device</span><strong class="green">-${IDR(q.deviceDisc)}</strong></div><div class="srow"><span>Harga device promo</span><strong>${IDR(q.device)}</strong></div>${direct}<div class="srow"><span>Qoala${q.q?` (${esc(q.q.description)})`:''}</span><strong>+${IDR(q.qTotal)}</strong></div>${qPromoRow}<div class="srow"><span>Provider${q.prov?` (${esc(q.prov.brand)})`:''}</span><strong>+${IDR(q.provTotal)}</strong></div>${pPromoRow}<div class="srow"><span>Trade In ${state.tradeGrade?`(${esc(gradeLabel(state.tradeGrade))})`:''}</span><strong>-${IDR(q.trade)}</strong></div>${tpRows}${fin?`<div class="srow"><span>DP</span><strong>-${IDR(q.upfront)}</strong></div><div class="srow"><span>Biaya Admin</span><strong>+${IDR(q.admin)}</strong></div>`:''}<div class="srow total"><span>Total Bayar Customer</span><strong>${IDR(q.total)}</strong></div>${cb}${wv}${deb?'<div class="srow"><span>Cara bayar</span><strong>Bayar penuh (tanpa cicilan)</strong></div>':`<div class="srow"><span>Estimasi beban / bulan</span><strong>${IDR(q.monthlyAll)}</strong></div>`}</div>${q.billingCashback>0?`<div class="tiny">${esc(CB_NOTE)}</div>`:''}${q.waiveN>0?`<div class="tiny">Free Waive: harga tidak dipotong. ${q.waiveN} dari ${q.tenor} cicilan digratiskan, customer membayar ${q.payableMonths} cicilan × ${IDR(q.monthlyAll)} per bulan.</div>`:''}<div class="big">${deb?IDR(q.total):IDR(q.monthlyAll)+' / bulan'}</div><div class="tiny">Metode: ${esc(q.methodLabel)}${q.promo?` • ${esc(q.promo.promo)} • ${esc(q.promo.scheme)}`:''}</div>`;
 }
 function salesTalk(q){
   if(!q.p)return 'Pilih device terlebih dahulu untuk membuat sales talk.';
@@ -1560,10 +1575,20 @@ function salesTalk(q){
   if(q.deviceDisc>0)L.push(`Harga normalnya ${IDR(q.normal)}, jadi sudah hemat ${IDR(q.deviceDisc)} dari promo device.`);
   if(q.trade){
     const {brand,cat}=parseTradeKey(state.tradeBrand);
-    L.push(`Kalau Trade In ${fmtBrand(brand)} (${cat}) ${fmtName(state.tradeModel)} ${gradeLabel(state.tradeGrade)}, ada tambahan pengurangan ${IDR(q.trade)}.`);
+    const tpList=matchingTradePromos(q.trade);
+    const tpText=tpList.length?` Plus ada promo Trade In: ${tpList.map(x=>`cashback ${IDR(x.cashback)}${x.event?` (${x.event})`:''}${x.end_date?` s/d ${x.end_date}`:''}`).join(', ')}.`:'';
+    L.push(`Kalau Trade In ${fmtBrand(brand)} (${cat}) ${fmtName(state.tradeModel)} ${gradeLabel(state.tradeGrade)}, ada tambahan pengurangan ${IDR(q.trade)}.${tpText}`);
   }
-  if(q.q)L.push(`Untuk proteksi, Benefit All Risk ada ${q.q.description} sebesar ${IDR(q.qTotal)}${q.qMonthly?` atau sekitar ${IDR(q.qMonthly)} per bulan`:''}.`);
-  if(q.prov)L.push(`Benefit provider ${q.prov.brand} ${q.prov.description} sebesar ${IDR(q.provTotal)}${q.provMonthly?` atau ${IDR(q.provMonthly)} per bulan`:''}.`);
+  if(q.q){
+    const qInfo=qoalaPriceInfo(q.q);
+    const qDiscText=qInfo.hasDisc?` (promo diskon ${IDR(qInfo.disc)} dari harga normal ${IDR(qInfo.before)})`:'';
+    L.push(`Untuk proteksi, Benefit All Risk ada ${q.q.description} sebesar ${IDR(q.qTotal)}${qDiscText}${q.qMonthly?` atau sekitar ${IDR(q.qMonthly)} per bulan`:''}.`);
+  }
+  if(q.prov){
+    const pInfo=providerPriceInfo(q.prov);
+    const pDiscText=pInfo.hasDisc?` (promo diskon ${IDR(pInfo.disc)} dari harga normal ${IDR(pInfo.before)})`:'';
+    L.push(`Benefit provider ${q.prov.brand} ${q.prov.description} sebesar ${IDR(q.provTotal)}${pDiscText}${q.provMonthly?` atau ${IDR(q.provMonthly)} per bulan`:''}.`);
+  }
   if(state.payment==='financing')L.push(`Pembayaran melalui ${state.financing||'Financing'} ${state.tenor} bulan, dengan DP ${IDR(q.upfront)} dan admin ${IDR(q.admin)}.`);
   else if(q.isDebit)L.push(`Pembayaran menggunakan kartu debit${state.card?' '+state.card:''}, dibayar penuh langsung tanpa cicilan.`);
   else L.push(`Pembayaran menggunakan kartu kredit ${state.card} tenor ${state.tenor} bulan.`);
@@ -1578,9 +1603,15 @@ function salesTalk(q){
 async function shareAll(){
   const q=quote();
   const {brand:tb,cat:tc}=parseTradeKey(state.tradeBrand);
-  const tradeLine=(state.tradeBrand&&state.tradeModel)?`${fmtBrand(tb)} - ${tc} / ${fmtName(state.tradeModel)} / ${gradeLabel(state.tradeGrade)} = ${IDR(q.trade)}`:'Tidak dipilih';
+  const tpList=q.trade?matchingTradePromos(q.trade):[];
+  const tpShare=tpList.length?` | Promo: ${tpList.map(x=>`Cashback ${IDR(x.cashback)}${x.event?' ('+x.event+')':''}`).join(', ')}`:'';
+  const tradeLine=(state.tradeBrand&&state.tradeModel)?`${fmtBrand(tb)} - ${tc} / ${fmtName(state.tradeModel)} / ${gradeLabel(state.tradeGrade)} = ${IDR(q.trade)}${tpShare}`:'Tidak dipilih';
+  const qInfo=qoalaPriceInfo(q.q);
+  const qoalaLine=q.q?`${q.q.description} — ${IDR(q.qTotal)}${qInfo.hasDisc?` (Diskon ${IDR(qInfo.disc)} dari ${IDR(qInfo.before)})`:''}`:'Tidak dipilih';
+  const pInfo=providerPriceInfo(q.prov);
+  const provLine=q.prov?`${q.prov.brand} ${q.prov.description} — ${IDR(q.provTotal)}${pInfo.hasDisc?` (Diskon ${IDR(pInfo.disc)} dari ${IDR(pInfo.before)})`:''}`:'Tidak dipilih';
   const promoLine=q.promo?(q.promoKind==='direct'?`${q.promo.promo} — Direct Discount — -${IDR(q.directDiscount)} (memotong harga device)`:q.promoKind==='cb'?`${q.promo.promo} — CB by Billing — ${IDR(q.billingCashback)} (tidak memotong; cashback dari bank minimal 3 bulan setelah promo berakhir)`:q.promoKind==='waive'?`${q.promo.promo} — ${q.promo.scheme} — gratis ${q.waiveN} cicilan (tidak memotong harga; bayar ${q.payableMonths} dari ${q.tenor} cicilan, hemat ±${IDR(q.waiveSaving)})`:`${q.promo.promo} — ${q.promo.scheme}`):'Tidak dipilih';
-  const text=`KALKULATOR PROMO APPLE\n\nDevice: ${q.p?.description||'-'}\nHarga normal: ${IDR(q.normal)}\nHarga promo: ${IDR(q.device)}\nTrade In: ${tradeLine}\nMetode: ${q.methodLabel||'-'}\nQoala: ${q.q?q.q.description+' — '+IDR(q.qTotal):'Tidak dipilih'}\nProvider: ${q.prov?q.prov.description+' — '+IDR(q.provTotal):'Tidak dipilih'}\nPromo: ${promoLine}\nTotal bayar: ${IDR(q.total)}\n${q.billingCashback?'Perkiraan bersih setelah cashback: '+IDR(q.netAfterBilling)+'\n':''}${q.isDebit?'Cara bayar: bayar penuh (tanpa cicilan)':'Estimasi / bulan: '+IDR(q.monthlyAll)}\n\nSALES TALK\n${salesTalk(q)}`;
+  const text=`KALKULATOR PROMO APPLE\n\nDevice: ${q.p?.description||'-'}\nHarga normal: ${IDR(q.normal)}\nHarga promo: ${IDR(q.device)}\nTrade In: ${tradeLine}\nMetode: ${q.methodLabel||'-'}\nQoala: ${qoalaLine}\nProvider: ${provLine}\nPromo: ${promoLine}\nTotal bayar: ${IDR(q.total)}\n${q.billingCashback?'Perkiraan bersih setelah cashback: '+IDR(q.netAfterBilling)+'\n':''}${q.isDebit?'Cara bayar: bayar penuh (tanpa cicilan)':'Estimasi / bulan: '+IDR(q.monthlyAll)}\n\nSALES TALK\n${salesTalk(q)}`;
   if(navigator.share){try{await navigator.share({title:'Simulasi Promo Apple',text})}catch(e){}}
   else{try{await navigator.clipboard.writeText(text);alert('Rincian sudah dicopy.')}catch(e){prompt('Bagikan rincian:',text)}}
 }

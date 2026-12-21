@@ -525,6 +525,8 @@ def parse_trade_in_promos(rows):
     istart = find(lambda x: "start date" in x)
     iend = find(lambda x: "end date" in x)
     istore = find(lambda x: x in ("store", "stores"))
+    if istore < 0 and len(h) > 9 and h[9] == "":
+        istore = 9
 
     out = []
     carry = {

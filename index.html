@@ -906,6 +906,40 @@ function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 function promoActive(x){if(IGNORE_PROMO_KEYWORDS.some(k=>String(x.promo||'').toLowerCase().includes(k)))return false;return !x.end_date||x.end_date>=todayISO()}
 function eligibleQoala(){const p=selectedProduct();if(!p)return [];const price=Number(p.promo_price||p.normal_price||0);const all=arr(DATA.qoala).filter(q=>Number(q.max_device||0)>=price).sort((a,b)=>Number(a.max_device||0)-Number(b.max_device||0));if(!all.length)return [];const minMax=Number(all[0].max_device);return all.filter(q=>Number(q.max_device)===minMax)}
 function autoQoala(){if(state.qoalaOff){state.qoala='';return}const eligible=eligibleQoala();if(!eligible.length){state.qoala='';return}const keep=eligible.find(x=>x.article===state.qoala);if(!keep){const match=eligible.find(x=>x.qoala_tenor===Number(state.tenor));state.qoala=(match||eligible[0]).article}}
+function parsePriceRanges(raw){
+  const s=String(raw||'').trim();
+  if(!s||/^all$/i.test(s))return null;
+  const lines=s.split(/\n|\r|\//).map(x=>x.trim()).filter(Boolean);
+  const ranges=[];
+  for(const line of lines){
+    const nums=(line.match(/[0-9][0-9.,]*/g)||[]).map(n=>Number(String(n).replace(/\./g,'').replace(/,/g,'.'))).filter(n=>n>0);
+    if(!nums.length)continue;
+    if(nums.length>=2)ranges.push([Math.min(nums[0],nums[1]),Math.max(nums[0],nums[1])]);
+    else if(/[>≥]/.test(line))ranges.push([nums[0],Infinity]);
+    else if(/[<≤]/.test(line))ranges.push([0,nums[0]]);
+    else ranges.push([nums[0],nums[0]]);
+  }
+  return ranges.length?ranges:null;
+}
+function matchDeviceText(rule,text){
+  const r=String(rule||'').toLowerCase().trim();
+  if(!r||r==='all')return true;
+  if(r.includes('all android')){
+    return !text.includes('apple')&&!text.includes('iphone')&&!text.includes('ipad')&&!text.includes('watch')&&!text.includes('mac')&&!text.includes('airpod');
+  }
+  const tokens=[
+    {k:'iphone',re:/\biphone\b/},
+    {k:'ipad',re:/\bipad\b/},
+    {k:'watch',re:/\bwatch\b/},
+    {k:'airpod',re:/\bairpods?\b/},
+    {k:'macbook',re:/\bmac(book)?\b/}
+  ];
+  for(const t of tokens){
+    if(r.includes(t.k))return t.re.test(text);
+  }
+  const clean=r.replace(/\bseries\b/g,'').trim();
+  return !clean||text.includes(clean);
+}
 function matchingTradePromos(tradeVal){
   const v=Number(tradeVal||0);
   if(!v||!state.tradeBrand)return [];
@@ -914,31 +948,39 @@ function matchingTradePromos(tradeVal){
   const tBrand=String(tBrandRaw||'').toLowerCase();
   const tCat=String(tCatRaw||'').toLowerCase();
   const tModel=String(state.tradeModel||'').toLowerCase();
-  const tText=`${tBrand} ${tCat} ${tModel}`;
+  const oldText=`${tBrand} ${tCat} ${tModel}`;
+  const prod=selectedProduct();
+  const newPrice=Number(prod?.promo_price||prod?.normal_price||0);
+  const newText=`apple ${String(state.tab||'').toLowerCase()} ${String(prod?.description||'').toLowerCase()}`;
 
   return arr(DATA?.trade_in_promos).filter(x=>{
+    // Start Date & End Date
     if(x.start_date&&today<x.start_date)return false;
     if(x.end_date&&today>x.end_date)return false;
 
-    const pBrand=String(x.brand||'').toLowerCase();
-    if(pBrand&&tBrand&&!tBrand.includes(pBrand)&&!pBrand.includes(tBrand))return false;
-
-    const oldDev=String(x.old_device||'').toLowerCase().trim();
-    if(oldDev&&oldDev!=='all'){
-      if(oldDev.includes('iphone')&&!tText.includes('iphone'))return false;
-      if(oldDev.includes('ipad')&&!tText.includes('ipad'))return false;
-      if(oldDev.includes('watch')&&!tText.includes('watch'))return false;
-      if(oldDev.includes('airpod')&&!tText.includes('airpod'))return false;
-      if(oldDev.includes('macbook')&&!tText.includes('macbook'))return false;
+    // Col A: Brand
+    const pBrand=String(x.brand||'').toLowerCase().trim();
+    if(pBrand&&pBrand!=='all'){
+      if(pBrand.includes('all android')){
+        if(tBrand.includes('apple'))return false;
+      }else if(pBrand.includes('apple')){
+        if(!tBrand.includes('apple'))return false;
+      }else if(!tBrand.includes(pBrand)&&!pBrand.includes(tBrand)){
+        return false;
+      }
     }
 
-    const nd=String(x.new_device||'').toLowerCase();
-    if(nd.includes('iphone')&&!tText.includes('iphone'))return false;
-    if(nd.includes('ipad')&&!tText.includes('ipad'))return false;
-    if(nd.includes('watch')&&!tText.includes('watch'))return false;
-    if(nd.includes('airpod')&&!tText.includes('airpod'))return false;
-    if(nd.includes('macbook')&&!tText.includes('macbook'))return false;
+    // Col B: New Device Type (cocokkan dengan device yang dipilih di Step 1 / atau All)
+    if(!matchDeviceText(x.new_device,newText))return false;
 
+    // Col C: Price Range (harga device promo di Step 1)
+    const pr=parsePriceRanges(x.price_range);
+    if(pr&&newPrice>0&&!pr.some(([mn,mx])=>newPrice>=mn&&newPrice<=mx))return false;
+
+    // Col D: Old Device Type (cocokkan dengan device yang di-trade-in di Step 2)
+    if(!matchDeviceText(x.old_device,oldText))return false;
+
+    // Col E: Old Device RV (nilai trade-in di Step 2)
     const min=Number(x.rv_min||0);
     const max=(x.rv_max===null||x.rv_max===undefined||x.rv_max==='')?Infinity:Number(x.rv_max);
     return v>=min&&v<=max;
@@ -947,7 +989,15 @@ function matchingTradePromos(tradeVal){
 function tradePromoNoteHtml(tradeVal){
   const list=matchingTradePromos(tradeVal);
   if(!list.length)return '';
-  return list.map(x=>`<div class="mini-note"><b>Promo Trade in (${esc(x.new_device||x.brand||'')}):</b> ${esc(x.event||'Cashback Trade In')} — <b>Cashback ${IDR(x.cashback)}</b> (${esc(x.rv_label||'')}${x.end_date?`, s/d ${esc(x.end_date)}`:''})</div>`).join('');
+  return list.map(x=>{
+    const meta=[];
+    if(x.old_device)meta.push(`Old: ${esc(x.old_device)}`);
+    if(x.new_device)meta.push(`New: ${esc(x.new_device)}`);
+    if(x.rv_label)meta.push(`RV: ${esc(x.rv_label)}`);
+    if(x.end_date)meta.push(`s/d ${esc(x.end_date)}`);
+    if(x.store)meta.push(`Store: ${esc(x.store)}`);
+    return `<div class="mini-note"><b>Promo Trade in (${esc(x.brand||'')}${x.event?` — ${esc(x.event)}`:''}):</b> <b>Cashback ${IDR(x.cashback)}</b><br><span style="font-size:11.5px;opacity:.85">${meta.join(' • ')}</span></div>`;
+  }).join('');
 }
 function providerPriceInfo(x){
   if(!x)return {after:0,before:0,disc:0,hasDisc:false};
